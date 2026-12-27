@@ -1,0 +1,13 @@
+# Símbolos deducidos de la ROM US, harvestFestival.cutscene
+D_80189824 = 0x80189824
+_festivalDanceSegmentRomEnd = 0x00fef9f0
+_festivalDanceSegmentRomStart = 0x00feea40
+_namingScreenSegmentRomEnd = 0x00fe7e00
+_namingScreenSegmentRomStart = 0x00fe6e60
+gCutsceneCompletionFlags = 0x801891d4
+gCutsceneIndex = 0x801c3b66
+gHappiness = 0x80182fb8
+gHarvestCoinFinder = 0x80237409
+gWife = 0x802373e9
+lifeEventBits = 0x8013d1c8
+npcAffection = 0x801c3f90

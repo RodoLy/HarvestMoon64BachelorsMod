@@ -1,0 +1,46 @@
+# Pretendientes: casarse con los rivales (Harris, Gray, Jeff, Cliff y Kai).
+# Los textos que ve el jugador van en inglés, como el juego.
+
+[manifest]
+
+id = "hm64_pretendientes"
+version = "0.5.1"
+display_name = "Marry the Rivals"
+description = "Marry Harris, Gray, Jeff, Cliff or Kai, the girls' rivals, playing as the boy or as the farm girl. Talk to them to see their friendship heart. When one reaches the pink heart (201), Rick sells the blue feather; give it to him and the wedding is on Sunday, with him as the groom. Rivals now marry their girl only at maximum friendship (255), so you have time to propose first, and your fiance or husband never marries her. Married, he is home from evening to morning, on his days off and on festival days, sleeps in your bed and says new things every day. He makes dinner on your birthday, on your anniversary and on the baby's birthday, and he likes a present on his own. He spends the couple nights with you: the fireworks and sparklers, the Bamboo Float, the full moon, the Star Night and the walk home from the Firefly Festival. You can ask a rival to dance at the Flower Festival and at the Harvest Festival, have a baby together (the farm girl gets pregnant), and he is there at the end of the game. When two boys or two girls are married (the boy with a rival, or the farm girl with Maria, Popuri, Elli, Ann or Karen), the Harvest Goddess visits your home with a baby in her arms and asks you to take care of him; the baby bed appears with him, and each partner answers in their own way."
+short_description = "Marry Harris, Gray, Jeff, Cliff or Kai."
+authors = [ "RodoLy" ]
+game_id = "hm64"
+minimum_recomp_version = "1.0.0"
+dependencies = [
+]
+optional_dependencies = [
+]
+native_libraries = [
+]
+
+# Opciones (menú de mods del juego), leídas con recomp_get_config_u32 en
+# cada uso: un cambio vale desde el día siguiente, sin reiniciar.
+# pretendientes.c mira el índice: 0 = 255, 1 = 200 (el juego original).
+[[manifest.config_options]]
+id = "boda_rival"
+name = "Rival wedding friendship"
+description = "Friendship a rival needs before he marries his girl. 255 (the maximum) leaves you time to propose to him first; 200 is the original game. Your fiance or husband never marries her. Takes effect from the next morning, no restart needed."
+type = "Enum"
+options = [ "255", "200 (original)" ]
+default = "255"
+
+# 0 = según la pareja, 1 = embarazo, 2 = la Diosa de la Cosecha.
+[[manifest.config_options]]
+id = "hijos"
+name = "Having a baby"
+description = "How the baby comes. Automatic: two boys or two girls adopt a baby the Harvest Goddess brings to your home, and the farm girl gets pregnant when she is married to a rival. Or choose one of the two for them all. The boy married to a girl is always the original game. The rules are the original ones: a baby bed at home (the Harvest Goddess brings it if you have none), 250 friendship, a month of marriage and a 60-day wait."
+type = "Enum"
+options = [ "Automatic", "Pregnancy", "Harvest Goddess" ]
+default = "Automatic"
+
+[inputs]
+elf_path = "build/mod.elf"
+mod_filename = "hm64_pretendientes"
+func_reference_syms_file = "HarvestMoon64RecompSyms/hm64.us.syms.toml"
+data_reference_syms_files = [ "HarvestMoon64RecompSyms/hm64.us.datasyms.toml" ]
+additional_files = [ ]

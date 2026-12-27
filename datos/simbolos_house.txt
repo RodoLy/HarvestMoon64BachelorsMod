@@ -1,0 +1,28 @@
+# Símbolos deducidos de la ROM US, houseCutscenes.cutscene
+D_80237A00 = 0x80237a00
+_nightAmbienceAutumnSegmentRomEnd = 0x00ffce10
+_nightAmbienceAutumnSegmentRomStart = 0x00ffcc40
+_nightAmbienceSpringSegmentRomEnd = 0x00ffc9f0
+_nightAmbienceSpringSegmentRomStart = 0x00ffc530
+_nightAmbienceSummerSegmentRomEnd = 0x00ffcc40
+_nightAmbienceSummerSegmentRomStart = 0x00ffc9f0
+_starryNightFestivalSegmentRomEnd = 0x00ffd490
+_starryNightFestivalSegmentRomStart = 0x00ffce10
+gBabyAge = 0x80189134
+gCutsceneCompletionFlags = 0x801891d4
+gCutsceneIndex = 0x801c3b66
+gHappiness = 0x80182fb8
+gHour = 0x801fb5ca
+gItemBeingHeld = 0x802373c8
+gMinutes = 0x8017027f
+gSeason = 0x80182db1
+gWeather = 0x802373a9
+gWife = 0x802373e9
+interactedWithLevelInteractionIndex = 0x801c3e2c
+lifeEventBits = 0x8013d1c8
+npcAffection = 0x801c3f90
+# Los que añade hijos_casa.py: el destello (config/us/splat.us.yaml)
+_funeralIntroTextureSegmentRomStart = 0x00cad610
+_funeralIntroTextureSegmentRomEnd = 0x00cb4d10
+_funeralIntroAssetsIndexSegmentRomStart = 0x00cb4d10
+_funeralIntroAssetsIndexSegmentRomEnd = 0x00cb4d30

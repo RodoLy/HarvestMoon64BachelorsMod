@@ -1,0 +1,65 @@
+# Marry the Rivals
+
+**English** · [Español](README.es.md)
+
+A mod for **Harvest Moon 64: Recompiled** that lets you marry the girls' rivals: **Harris, Gray, Jeff, Cliff or Kai**. You can play as the boy, or as the farm girl with my other mod, [Farm Girl (Back to Nature)](https://github.com/RodoLy/HarvestMoon64FarmGirl). Each one works alone, and they work together.
+
+Version 0.5.1 · by RodoLy
+
+> [!NOTE]
+> **This mod was made with the help of AI.** I directed it and supervised every step: what to do, how each character should talk, testing it on my own PC and deciding what stays. If you don't like that it was made with AI's help, that's fine: just don't use it.
+
+## Features
+
+- **Courting:** talk to a rival to see his friendship heart. At 201 (the pink heart) Rick sells the blue feather. Give it to him and the wedding is on Sunday.
+- **Time to propose:** a rival marries his own girl only at 255 friendship, the maximum. In the original game it is 200, and you can go back to that in the options. Your fiancé or husband never marries her.
+- **Married life:** he is home from evening to morning, on his days off and on festival days, sleeps in your bed and says new things every day. He makes dinner on your birthday, on your anniversary and on the baby's birthday.
+- **Festivals:** the couple nights are with him, and you can ask any of the five to dance at the Flower Festival and the Harvest Festival. If Claire is the Goddess of the Flower Festival, she can choose one of them too.
+- **Children:** the farm girl gets pregnant when she is married to a rival. When two boys or two girls are married, the Harvest Goddess brings them a baby to adopt, and each partner answers in their own way.
+- **Lines that fit:** where the game already has a line that works, he says that one. The new ones follow how he talks in Harvest Moon 64, with the matching face.
+
+## Installation
+
+You need Harvest Moon 64: Recompiled 1.0.0 or newer. The same `.nrm` file is for every system the game runs on.
+
+1. Get `hm64_pretendientes.nrm` from [Releases](https://github.com/RodoLy/HarvestMoon64MarryTheRivals/releases), or [build it](#building).
+2. In the game, open **Mods**, click **Install Mods** and choose the file.
+3. Make sure **Marry the Rivals** is enabled, and load your save.
+
+If you marry a rival, keep the mod enabled for that save: the original game doesn't know him as a husband.
+
+**Options, in the Mods menu:**
+
+- *Rival wedding friendship*: 255 (default) or 200, as in the original game.
+- *Having a baby*: Automatic (default), Pregnancy or Harvest Goddess.
+
+## Building
+
+No ROM, sprite or scene from the games is in this repository. You make those files from your own copy of Harvest Moon 64 (USA).
+
+You need Linux or WSL with Python 3, `make`, LLVM/Clang 18 and `RecompModTool` from [N64Recomp](https://github.com/N64Recomp/N64Recomp). You also need the [Farm Girl](https://github.com/RodoLy/HarvestMoon64FarmGirl) repository next to this one, with its files already made (its README says how): one drawing of Claire in bed comes from there.
+
+```sh
+git clone --recurse-submodules https://github.com/RodoLy/HarvestMoon64MarryTheRivals
+cd HarvestMoon64MarryTheRivals
+cp /path/to/your/rom.z64 mod/hm64-decomp/baserom.us.z64
+bash herramientas/generar.sh
+cd mod
+make
+RecompModTool mod.toml build
+```
+
+If LLVM 18 is not in `/usr/lib/llvm-18/bin`, set `LLVM` to its folder. The code comments are in Spanish.
+
+| Folder | What it has |
+|---|---|
+| `mod/src` | The mod |
+| `herramientas` | The programs that make the scenes and texts, and the tests (`prueba_*.py`), which play the scenes without opening the game |
+| `datos` | Names the scenes use |
+
+## Credits and license
+
+- [HM64RecompModTemplate](https://github.com/HarvestMoon64Recomp/HM64RecompModTemplate) and [HarvestMoon64RecompSyms](https://github.com/HarvestMoon64Recomp/HarvestMoon64RecompSyms).
+- [hm64-decomp](https://github.com/harvestwhisperer/hm64-decomp), the Harvest Moon 64 decompilation.
+
+The code is under the [GPL 3.0](LICENSE), like the template. The license covers this repository's code only, not the game or anything taken from it. Harvest Moon 64 belongs to its respective owners. This is a fan-made mod and is not affiliated with them.

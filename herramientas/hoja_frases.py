@@ -1,0 +1,190 @@
+"""Monta una hoja para repasar las frases del mod: cada una con el retrato del
+juego que sale en ese momento, partida en páginas como en la caja de texto y con
+su origen. Lee lo que escribe textos_pretendientes.py --hoja y los retratos de
+retratos.py.
+
+Uso (desde la raíz del repositorio): python hoja_frases.py <hoja.json> <retratos/> <salida.html>
+"""
+import base64
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+SECCIONES = {
+    "Pedida y boda": {
+        "txt_acepta": "Le das la pluma azul y acepta",
+        "txt_rechaza": "Le das la pluma con poca amistad",
+        "txt_prometido": "Prometidos, hasta el domingo",
+    },
+    "Casados": {"txt_casado": "En casa"},
+    "Hijos": {
+        "txt_hijo_aviso_ella": "Ella embarazada: la primera vez que hablas con él",
+        "txt_hijos_espera": "Esperando al bebé",
+        "txt_hijo_adopta": "La Diosa os pide que lo cuidéis: lo que contesta",
+        "txt_hijo_dia": "El día que nace, con ella en la cama",
+        "txt_hijo_nombre": "Al verlo: te pide el nombre",
+        "txt_hijo_noche": "Esa noche, con el nombre puesto",
+        "txt_hijo_duerme": "De noche, con el bebé en la cuna",
+        "txt_hijo_ensena": "Le enseñas al bebé en brazos",
+        "txt_hijos_chico": "Con menos de un mes",
+        "txt_hijos_gatea": "Cuando gatea",
+        "txt_hijos_anda": "Cuando ya anda",
+        "txt_hijo_fiebre": "Noche de fiebre: te despierta",
+        "txt_hijo_sarampion": "Noche de fiebre: viene alguien, y es sarampión",
+        "txt_hijo_cuida": "Noche de fiebre: os apañáis solos",
+    },
+    "Cumpleaños y aniversario": {
+        "txt_cena_pregunta": "La cena está hecha: te pregunta qué día es",
+        "txt_cena_acierta": "Aciertas",
+        "txt_cena_olvida": "No te acuerdas",
+        "txt_cena_tuyo": "Tu cumpleaños (le vuelves a hablar)",
+        "txt_cena_aniversario": "El aniversario (le vuelves a hablar)",
+        "txt_cena_bebe": "El cumpleaños del bebé (le vuelves a hablar)",
+        "txt_cena_suyo_dice": "Su cumpleaños: la primera vez que hablas con él",
+        "txt_cena_suyo_regalo": "Su cumpleaños: le das un regalo",
+    },
+    "Noches de pareja": {
+        "txt_noche_acepta": "Dices que sí",
+        "txt_noche_rechaza": "Dices que no",
+        "txt_noche_barcos_invita": "Barcos de bambú: te invita",
+        "txt_noche_barcos_barco": "Barcos: te da el tuyo",
+        "txt_noche_barcos_deseo": "Barcos: su deseo",
+        "txt_noche_luna_invita": "Luna: te invita",
+        "txt_noche_luna_mira": "Luna: mirándola",
+        "txt_noche_luna_bebe": "Luna: mirándola, con el bebé",
+        "txt_noche_estrellas_invita": "Noche estrellada: te invita",
+        "txt_noche_estrellas_mira": "Noche estrellada: la estrella fugaz",
+        "txt_noche_bengalas_invita": "Bengalas: te invita",
+        "txt_noche_bengalas_si": "Bengalas: dices que sí",
+        "txt_noche_bengalas_mira": "Bengalas: mirando los fuegos",
+        "txt_noche_bengalas_enciende": "Bengalas: las enciende",
+        "txt_noche_bengalas_fin": "Bengalas: al final",
+        "txt_noche_luciernagas_casa": "Luciérnagas: volvéis a casa",
+    },
+    "Fiesta de las Flores": {"txt_baile": "Lo sacas a bailar", "txt_diosa_flores": "La diosa es Claire y él es su novio o marido"},
+    "Final del juego": {
+        "txt_final_llama": "Os llama a tu padre y a ti",
+        "txt_final_padre": "Hace pasar a tu padre",
+        "txt_final_faltan": "Lo mismo, con diez invitados",
+        "txt_final_deseo": "De noche, sobre tu abuelo",
+        "txt_final_palabras": "No entendiste sus palabras",
+        "txt_final_averiguaste": "¿Lo averiguaste?",
+        "txt_final_si_bebe": "Dices que sí, con hijo",
+        "txt_final_si": "Dices que sí, sin hijo",
+        "txt_final_no": "Dices que no",
+        "txt_final_sol": "La última frase",
+    },
+}
+PUEBLO = {
+    "txt_cosecha_jeff": ["Fiesta de la Cosecha, si le dices que ha engordado"],
+    "txt_baile_alcalde": ["El alcalde, si eres el rey de las Flores y no bailas con la diosa"],
+    "txt_hijo_partera": ["La partera, el día que nace (con ella)"],
+    "txt_hijo_diosa": ["La Diosa, al aparecer en casa", "La Diosa, con el bebé en brazos", "La Diosa, al dároslo"],
+    "txt_hijo_papa": ["Tu hijo, cuando llama a tu marido"],
+    "txt_vecinos": ["Duke, en la taberna", "Ellen", "La partera", "El repartidor", "El repartidor, el día que nace"],
+}
+RIVALES = ("Harris", "Gray", "Jeff", "Cliff", "Kai")
+hoja = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+caras = Path(sys.argv[2])
+usadas = {}
+
+
+def cara(q, n):
+    c = f"{q}_{n}"
+    if c not in usadas:
+        d = (caras / f"{c}.png").read_bytes()
+        usadas[c] = base64.b64encode(d).decode(), int.from_bytes(d[16:20], "big"), int.from_bytes(d[20:24], "big")
+    return f'<i class="r {c}" role="img" aria-label="{q} {n}"></i>'
+
+
+def paginas(texto):
+    """[(cara, [líneas])] como las va enseñando el juego."""
+    actual, sal, lineas = None, [], []
+    for trozo in re.split(r"(\[CHARACTER_AVATAR:\w+_\d+\]|\[WAIT_WITH_ICON\]|\[SOFTBREAK\]|\n)", texto):
+        m = re.match(r"\[CHARACTER_AVATAR:(\w+)_(\d+)\]", trozo)
+        if m:
+            if any(x.strip() for x in lineas):
+                sal.append((actual, lineas))
+                lineas = []
+            actual = (m[1], int(m[2]))
+        elif trozo in ("\n", "[SOFTBREAK]"):
+            if len(lineas) >= 3:
+                sal.append((actual, lineas))
+                lineas = []
+            elif lineas:
+                lineas.append("")
+        elif trozo == "[WAIT_WITH_ICON]":
+            sal.append((actual, lineas))
+            lineas = []
+        elif trozo:
+            t = re.sub(r"\[WAIT:\d+\]", "", trozo)
+            for var, v in (("PLAYER", "tu nombre"), ("BABY", "bebé"), ("WIFE", "tu marido")):
+                t = t.replace(f"[{var}_NAME]", f"({v})")
+            if lineas:
+                lineas[-1] += t
+            else:
+                lineas = [t]
+    if any(x.strip() for x in lineas):
+        sal.append((actual, lineas))
+    return sal
+
+
+def tarjeta(titulo, clase, origen, texto):
+    if clase == "mod" and origen.startswith("nuestra"):
+        clase, origen = "nuestra", origen[len("nuestra"):].strip(" ;,")
+    cajas = "".join(f'<div class="caja">{cara(*c)}<pre>{html.escape(chr(10).join(x.strip() for x in l if x.strip()))}</pre></div>' for c, l in paginas(texto))
+    etiqueta = {"original": "del juego, tal cual", "mod": "sale de", "nuestra": "nuestra"}[clase]
+    return f'<section><h4>{html.escape(titulo)}</h4>{cajas}<p class="{clase}"><b>{etiqueta}</b> {html.escape(origen)}</p></section>'
+
+
+def limpio(t):
+    return re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", "", t.replace("[WAIT_WITH_ICON]", " "))).strip()
+
+
+cuerpo, vistas = [], set()
+for q in RIVALES:
+    grupos = {}
+    for nombre, quien, clase, origen, texto in hoja:
+        if quien == q:
+            grupos.setdefault(re.sub(rf"_{q.lower()}$", "", nombre), []).append((clase, origen, texto))
+    t = [f'<article id="{q}"><h2>{q}</h2><p class="nota">Además se quedan {len(grupos["vale"])} frases suyas de cada día (estaciones, lluvia, su trabajo), que alternan con las de casado.</p>']
+    for seccion, situaciones in SECCIONES.items():
+        t.append(f'<h3>{seccion}</h3><div class="reja">')
+        for nombre, titulo in situaciones.items():
+            g = grupos[nombre]
+            vistas.add(nombre)
+            t += [tarjeta(titulo + (f", frase {i + 1}" if len(g) > 1 else ""), *f) for i, f in enumerate(g)]
+        t.append("</div>")
+    faltan = set(grupos) - vistas - {"vale", "txt_boda", "txt_hijo_adoptado", "txt_cosecha"}
+    if faltan:
+        sys.exit(f"sin título: {sorted(faltan)}")
+    cuerpo.append("".join(t) + "</article>")
+t = ['<article id="Pueblo"><h2>El pueblo</h2><p class="nota">Lo que dicen los demás cuando estás casado con uno de ellos.</p><div class="reja">']
+for nombre, titulos in PUEBLO.items():
+    g = [x for x in hoja if x[0] == nombre]
+    assert len(g) == len(titulos), nombre
+    t += [tarjeta(titulo, *x[2:]) for titulo, x in zip(titulos, g)]
+cuerpo.append("".join(t) + "</div></article>")
+
+indice = "".join(f'<a href="#{q}">{q.replace("Pueblo", "El pueblo")}</a>' for q in RIVALES + ("Pueblo",))
+retratos = "".join(f".{c}{{width:{w + w // 4}px;height:{h + h // 4}px;background-image:url(data:image/png;base64,{d})}}\n" for c, (d, w, h) in usadas.items())
+Path(sys.argv[3]).write_text("""<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Frases de los pretendientes</title>
+<style>
+body{margin:0;padding:0 20px 40px;background:#efe9dc;color:#2c241b;font:15px/1.4 Georgia,serif}
+nav{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 0;background:#efe9dc;font:600 15px system-ui,sans-serif}nav a{color:#6a4b2a}
+article{scroll-margin-top:44px}
+h2{margin:22px 0 4px;font-size:26px}h3{margin:20px 0 8px;font-size:18px;border-bottom:1px solid #d8cbb3}h4{margin:0 0 6px;font:600 13px/1.3 system-ui,sans-serif;color:#6a4b2a}
+.nota{margin:0 0 12px;font:13px system-ui,sans-serif;color:#6b5f50}
+.reja{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:12px}
+section{background:#fffdf7;border:1px solid #d8cbb3;border-radius:8px;padding:10px;break-inside:avoid}
+.caja{display:flex;gap:10px;align-items:center;background:#3f5e8c;border:2px solid #e8d9a8;border-radius:8px;padding:5px 10px;margin:0 0 6px;min-height:62px}
+.r{flex:none;background-size:100% 100%;image-rendering:pixelated}
+pre{margin:0;color:#fff;font:600 15px/1.3 Consolas,"Courier New",monospace;white-space:pre-wrap}
+p.original,p.mod,p.nuestra{margin:2px 0 0;font:12px/1.4 system-ui,sans-serif;color:#5d5245}
+p b{display:inline-block;border-radius:4px;padding:0 6px;margin-right:4px;color:#fff}
+.original b{background:#2f7d4f}.mod b{background:#8a6a2f}.nuestra b{background:#9b4638}
+""" + retratos + "</style><nav>" + indice + "</nav>" + "".join(cuerpo) + "</html>", encoding="utf-8")
+n = [x for x in hoja if x[0] not in ("vale", "txt_boda")]
+print("hoja:", sys.argv[3], len(n), "frases:", sum(x[2] == "original" for x in n), "del juego tal cual,", sum(x[3].startswith("nuestra") for x in n), "nuestras")

@@ -1,0 +1,15 @@
+# Se compila o se genera (herramientas/generar.sh)
+mod/build/
+tmp/
+__pycache__/
+mod/src/*.h
+datos/*.cutscene
+
+# Nada de los juegos
+*.z64
+*.n64
+*.v64
+*.iso
+*.bin
+*.nrm
+*.elf
