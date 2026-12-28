@@ -22,7 +22,7 @@ Version 0.5.1 · by RodoLy
 
 You need Harvest Moon 64: Recompiled 1.0.0 or newer. The same `.nrm` file is for every system the game runs on.
 
-1. Get `hm64_pretendientes.nrm` from [Releases](https://github.com/RodoLy/HarvestMoon64MarryTheRivalsMod/releases), or [build it](#building).
+1. Get `hm64_pretendientes.nrm` from [Releases](https://github.com/RodoLy/HarvestMoon64BachelorsMod/releases), or [build it](#building).
 2. In the game, open **Mods**, click **Install Mods** and choose the file.
 3. Make sure **Marry the Rivals** is enabled, and load your save.
 
@@ -40,8 +40,8 @@ No ROM, sprite or scene from the games is in this repository. You make those fil
 You need Linux or WSL with Python 3, `make`, LLVM/Clang 18 and `RecompModTool` from [N64Recomp](https://github.com/N64Recomp/N64Recomp). You also need the [Farm Girl](https://github.com/RodoLy/HarvestMoon64FarmGirlMod) repository next to this one, with its files already made (its README says how): one drawing of Claire in bed comes from there.
 
 ```sh
-git clone --recurse-submodules https://github.com/RodoLy/HarvestMoon64MarryTheRivalsMod
-cd HarvestMoon64MarryTheRivalsMod
+git clone --recurse-submodules https://github.com/RodoLy/HarvestMoon64BachelorsMod
+cd HarvestMoon64BachelorsMod
 cp /path/to/your/rom.z64 mod/hm64-decomp/baserom.us.z64
 bash herramientas/generar.sh
 cd mod
