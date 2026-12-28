@@ -1,10 +1,10 @@
-# Marry the Rivals
+# Bachelors
 
 [English](README.md) · **Español**
 
 Un mod para **Harvest Moon 64: Recompiled** con el que puedes casarte con los rivales de las chicas: **Harris, Gray, Jeff, Cliff o Kai**. Puedes jugar con el chico, o con la granjera si tienes mi otro mod, [Farm Girl (Back to Nature)](https://github.com/RodoLy/HarvestMoon64FarmGirlMod). Cada uno funciona solo, y también juntos.
 
-Versión 0.5.1 · por RodoLy
+Versión 0.5.2 · por RodoLy
 
 > [!NOTE]
 > **Este mod se hizo con ayuda de IA.** Yo lo dirigí y supervisé cada paso: qué hacer, cómo debía hablar cada personaje, probarlo en mi propia PC y decidir qué se queda. Si no te gusta que se haya hecho con ayuda de IA, no pasa nada: simplemente no lo uses.
@@ -24,7 +24,7 @@ Necesitas Harvest Moon 64: Recompiled 1.0.0 o posterior. El mismo archivo `.nrm`
 
 1. Consigue `hm64_pretendientes.nrm` en [Releases](https://github.com/RodoLy/HarvestMoon64BachelorsMod/releases) o [compílalo](#compilar).
 2. En el juego, abre **Mods**, pulsa **Install Mods** y elige el archivo.
-3. Comprueba que **Marry the Rivals** está activado y carga tu partida.
+3. Comprueba que **Bachelors** está activado y carga tu partida.
 
 Si te casas con un rival, deja el mod activado para esa partida: el juego original no lo conoce como marido.
 
