@@ -2,7 +2,7 @@
 
 [English](README.md) · **Español**
 
-Un mod para **Harvest Moon 64: Recompiled** con el que puedes casarte con los rivales de las chicas: **Harris, Gray, Jeff, Cliff o Kai**. Puedes jugar con el chico, o con la granjera si tienes mi otro mod, [Farm Girl (Back to Nature)](https://github.com/RodoLy/HarvestMoon64FarmGirl). Cada uno funciona solo, y también juntos.
+Un mod para **Harvest Moon 64: Recompiled** con el que puedes casarte con los rivales de las chicas: **Harris, Gray, Jeff, Cliff o Kai**. Puedes jugar con el chico, o con la granjera si tienes mi otro mod, [Farm Girl (Back to Nature)](https://github.com/RodoLy/HarvestMoon64FarmGirlMod). Cada uno funciona solo, y también juntos.
 
 Versión 0.5.1 · por RodoLy
 
@@ -22,7 +22,7 @@ Versión 0.5.1 · por RodoLy
 
 Necesitas Harvest Moon 64: Recompiled 1.0.0 o posterior. El mismo archivo `.nrm` vale para todos los sistemas en los que funciona el juego.
 
-1. Consigue `hm64_pretendientes.nrm` en [Releases](https://github.com/RodoLy/HarvestMoon64MarryTheRivals/releases) o [compílalo](#compilar).
+1. Consigue `hm64_pretendientes.nrm` en [Releases](https://github.com/RodoLy/HarvestMoon64MarryTheRivalsMod/releases) o [compílalo](#compilar).
 2. En el juego, abre **Mods**, pulsa **Install Mods** y elige el archivo.
 3. Comprueba que **Marry the Rivals** está activado y carga tu partida.
 
@@ -37,11 +37,11 @@ Si te casas con un rival, deja el mod activado para esa partida: el juego origin
 
 En este repositorio no hay ninguna ROM, ningún dibujo ni ninguna escena de los juegos. Esos archivos los generas con tu propia copia de Harvest Moon 64 (USA).
 
-Necesitas Linux o WSL con Python 3, `make`, LLVM/Clang 18 y `RecompModTool`, de [N64Recomp](https://github.com/N64Recomp/N64Recomp). También el repositorio de [Farm Girl](https://github.com/RodoLy/HarvestMoon64FarmGirl) al lado de este, con sus archivos ya generados (lo explica su README): de ahí sale un dibujo de Claire acostada.
+Necesitas Linux o WSL con Python 3, `make`, LLVM/Clang 18 y `RecompModTool`, de [N64Recomp](https://github.com/N64Recomp/N64Recomp). También el repositorio de [Farm Girl](https://github.com/RodoLy/HarvestMoon64FarmGirlMod) al lado de este, con sus archivos ya generados (lo explica su README): de ahí sale un dibujo de Claire acostada.
 
 ```sh
-git clone --recurse-submodules https://github.com/RodoLy/HarvestMoon64MarryTheRivals
-cd HarvestMoon64MarryTheRivals
+git clone --recurse-submodules https://github.com/RodoLy/HarvestMoon64MarryTheRivalsMod
+cd HarvestMoon64MarryTheRivalsMod
 cp /ruta/de/tu/rom.z64 mod/hm64-decomp/baserom.us.z64
 bash herramientas/generar.sh
 cd mod

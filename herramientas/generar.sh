@@ -5,7 +5,7 @@
 #   bash herramientas/generar.sh
 # Ninguno lee lo que escribe otro, así que van todos a la vez.
 D=mod/hm64-decomp
-FARM_GIRL=${FARM_GIRL:-../HarvestMoon64FarmGirl}
+FARM_GIRL=${FARM_GIRL:-../HarvestMoon64FarmGirlMod}
 mkdir -p tmp
 py() { python3 -B "herramientas/$1.py" "${@:2}"; }
 

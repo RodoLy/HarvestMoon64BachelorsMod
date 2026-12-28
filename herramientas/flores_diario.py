@@ -37,7 +37,7 @@ def main(entrada, salida, diario, pareja, quien, diosa=""):
             s[h.AMISTAD + r] = min(s[h.AMISTAD + r], 220)
     h.bit(s, h.SUCESOS, h.WIFE_PREGNANT, 0)
     s[MARCA:MARCA + 2] = 0x47, {"chica": 1, "chico": 2}[quien]
-    s[MARCA + 2] = 0  # quién es la Diosa (HarvestMoon64FarmGirl/mod/src/diosa.c)
+    s[MARCA + 2] = 0  # quién es la Diosa (HarvestMoon64FarmGirlMod/mod/src/diosa.c)
     if diosa:
         assert quien == "chica" and diosa in ("diosa", "candidata")
         s[MARCA + 2], s[ANO] = 5 if diosa == "diosa" else 0, max(s[ANO], 2)

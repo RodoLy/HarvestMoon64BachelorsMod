@@ -3,7 +3,7 @@ bebé, su nombre, la fiebre y lo que te dice tu marido.
 
 Compila updateFamilyStates, setHouseCutscenes y setDreamCutscenes de la decomp
 con los enganches del mod (pretendientes.c) y, para saber quién juega, el código
-de la granjera (HarvestMoon64FarmGirl/mod/src/granjera.c). Pasa los días con cada marido,
+de la granjera (HarvestMoon64FarmGirlMod/mod/src/granjera.c). Pasa los días con cada marido,
 con el chico y con ella, con las tres opciones del menú, con varias maneras de
 volver a casa y con fiesta o sin ella el día del parto. Falla si el bebé llega sin
 su escena o dos veces, si la escena no es la que toca, si se pierde la cuenta de

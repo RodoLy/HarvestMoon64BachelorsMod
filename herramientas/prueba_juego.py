@@ -48,7 +48,7 @@ import hijos_diario
 from ejecutor import A, CARGA, FIN_DE_DIA, JUEGO, NOMBRE, START, Fallo, Juego
 
 ELF = os.environ.get("MOD_ELF", "mod/build/mod.elf")
-GRANJERA = os.environ.get("GRANJERA_ELF", "../HarvestMoon64FarmGirl/mod/build/mod.elf")
+GRANJERA = os.environ.get("GRANJERA_ELF", "../HarvestMoon64FarmGirlMod/mod/build/mod.elf")
 CON_ELLA = os.path.exists(GRANJERA) and "--solo" not in sys.argv
 RIVALES = ["harris", "gray", "jeff", "cliff", "kai"]
 CHICAS = ["maria", "popuri", "elli", "ann", "karen"]  # con ella, la adopción; con el chico, el juego original
