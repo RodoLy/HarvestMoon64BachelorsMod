@@ -52,6 +52,7 @@
 #include "assetIndices/cutscenes.h"
 #include "assetIndices/entities.h"
 #include "assetIndices/maps.h"
+#include "assetIndices/dialogues.h"
 #include "assetIndices/texts.h"
 
 #include "banco_boda.h"
@@ -59,6 +60,7 @@
 #include "banco_cosecha.h"
 #include "banco_hijos.h"
 #include "banco_corazon.h"
+#include "banco_fechas.h"
 #include "textos_pretendientes.h"
 #include "charla_rivales.h"
 #include "dormir_rivales.h"
@@ -306,6 +308,8 @@ static void preparar_baile(void);
 static void preparar_cosecha(void);
 static int preparar_hijos(void);
 static int preparar_corazon(void);
+static void suenas_con_el(void);
+static void ya_suenas(void);
 static void visita_al_enfermo(void);
 
 RECOMP_HOOK_RETURN("loadCutscene")
@@ -425,12 +429,39 @@ static void sin_menus(u8 rival) {
     }
 }
 
+// Si no le haces caso se va, como ellas («Si se va de casa», más abajo).
+static u8 leDijisteQueNo; // has ido a buscarlo y sigues allí con él
+
+static const struct {
+    u8 mapa;
+    s16 x;
+    s16 z;
+    u8 mira;
+} dondeSeFue[5] = {
+    { ROAD, 16, -2, DIRECTION_W }, { RANCH_BARN, -96, -16, DIRECTION_W }, { BAKERY, 48, -24, DIRECTION_W },
+    { CAVE, -228, -128, DIRECTION_S }, { VINEYARD_CELLAR, -16, -16, DIRECTION_N },
+};
+
+static int se_ha_ido(void) {
+    return casado_con_rival() && checkLifeEventBit(WIFE_LEFT);
+}
+
 static void en_casa(u8 rival) {
     npcInfo* n = &npcs[rival];
     int cocina;
 
     sin_menus(rival);
     if (!casado_con_rival() || gWife != rival) {
+        return;
+    }
+    if (se_ha_ido()) {
+        n->flags &= ~NPC_ACTIVE;
+        if (leDijisteQueNo) {
+            if (rival == GRAY) {
+                setSpecialDialogueBit(GREETED_GRAY_DIALOGUE); // si no, saca su menú de «What do you want?»
+            }
+            sitio(n, dondeSeFue[rival - RIVAL_0].mapa, dondeSeFue[rival - RIVAL_0].x, dondeSeFue[rival - RIVAL_0].z, dondeSeFue[rival - RIVAL_0].mira, NPC_ANIMATION_IDLE);
+        }
         return;
     }
     // El día en que nace el bebé está contigo: lo pone la escena.
@@ -739,6 +770,8 @@ static void pon16(u8* p, u16 v) {
     p[1] = v & 0xFF;
 }
 
+static const u8 dialogoRival[5] = { DIALOGUE_HARRIS, DIALOGUE_GRAY, DIALOGUE_JEFF, DIALOGUE_CLIFF, DIALOGUE_KAI };
+
 static void cambiar_escena(const CambioEscena* c, int n) {
     u8* banco = (u8*)CUTSCENE_BYTECODE_BUFFER_2;
     int k = gWife - RIVAL_0;
@@ -756,6 +789,9 @@ static void cambiar_escena(const CambioEscena* c, int n) {
                 break;
             case AMISTAD:
                 *(u32*)p = (u32)&npcAffection[gWife];
+                break;
+            case DIALOGO:
+                pon16(p, dialogoRival[k]);
                 break;
             case POSE:
                 pon16(p, 38); // SET_ENTITY_DIRECTIONAL_ANIMATION
@@ -909,6 +945,8 @@ static u8 cunaPrestada;   // dentro de updateFamilyStates, si vais a adoptar y n
 static u8 maridoFiebre;   // tu marido, mientras setDreamCutscenes cree que es Elli
 static u8 maridoCena;     // tu marido, mientras setKitchenCutscenes cree que es Popuri
 static u8 amistadPopuri;  // la de verdad, mientras tanto
+static u8 maridoNota;     // tu marido, mientras setHouseCutscenes cree que es Popuri
+static u8 maridoPartera;  // y mientras lo cree setVillage2Cutscenes
 
 // Quién juega no lo dice nadie, pero el mod de la granjera pinta de morado la
 // regadera verde: en getPalettePtrType2 (src/system/graphic.c) cambia estas dos
@@ -1006,7 +1044,9 @@ void pret_familia_despues(void) {
 }
 
 // El noveno día la partera ve a tu mujer en el pueblo y le dice que está embarazada
-// (setVillage2Cutscenes, src/game/cutscenes.c): si vais a adoptar, no.
+// (setVillage2Cutscenes, src/game/cutscenes.c): si vais a adoptar, no. Si quien está
+// embarazada es quien juega, te lo dice a ti, con tu marido delante: es la de Popuri
+// (501), con él en su sitio. Entonces ya no se lo tienes que contar (AVISADO).
 static u8 esperaPueblo;
 
 RECOMP_HOOK("setVillage2Cutscenes")
@@ -1016,6 +1056,11 @@ void pret_pueblo_antes(void) {
         esperaPueblo = gWifePregnancyCounter;
         gWifePregnancyCounter = 0;
     }
+    maridoPartera = 0;
+    if (gWifePregnancyCounter == 9 && embarazada() && !se_ha_ido() && !checkSpecialDialogueBit(AVISADO)) {
+        maridoPartera = gWife;
+        gWife = POPURI;
+    }
 }
 
 RECOMP_HOOK_RETURN("setVillage2Cutscenes")
@@ -1023,6 +1068,35 @@ void pret_pueblo_despues(void) {
     if (esperaPueblo != 0) {
         gWifePregnancyCounter = esperaPueblo;
         esperaPueblo = 0;
+    }
+    if (maridoPartera != 0) {
+        gWife = maridoPartera;
+        maridoPartera = 0;
+    }
+}
+
+// --- Si se va de casa ---------------------------------------------------------
+//
+// El cariño de las esposas baja un punto al día (decrementFamilyAndPetAffection,
+// src/game/game.c) y, si llega a menos de 100, se van y dejan una nota
+// (setHouseCutscenes). Con él, igual: la escena es la de Popuri (47). Mientras
+// esperáis un bebé no se va. Para que vuelva hay que ir a buscarlo (fechas.h, VUELVE).
+#define AMISTAD_SE_VA 100
+
+RECOMP_HOOK_RETURN("decrementFamilyAndPetAffection")
+void pret_carino_de_cada_dia(void) {
+    if (casado_con_rival() && npcAffection[gWife] > 0) {
+        npcAffection[gWife]--;
+    }
+}
+
+static void a_punto_de_irse(void) {
+    if (casado_con_rival() && !se_ha_ido() && npcAffection[gWife] < AMISTAD_SE_VA &&
+        (checkLifeEventBit(HAVE_BABY) || !checkLifeEventBit(WIFE_PREGNANT))) {
+        maridoNota = gWife;
+        amistadPopuri = npcAffection[POPURI];
+        npcAffection[POPURI] = npcAffection[gWife];
+        gWife = POPURI;
     }
 }
 
@@ -1046,15 +1120,18 @@ RECOMP_HOOK("setHouseCutscenes")
 void pret_casa_antes(void) {
     eligiendoCasa = 1;
     esperaGuardada = 0;
+    maridoNota = 0;
     if (!le_toca_nacer()) {
         if (casada_con_chica() && !checkLifeEventBit(HAVE_BABY) && checkLifeEventBit(WIFE_PREGNANT) &&
             gWifePregnancyCounter >= ESPERA_BEBE) {
             partoDelJuego = 1; // el juego quita ahora el aviso del que depende adoptan()
         }
+        a_punto_de_irse();
         return;
     }
-    if (embarazada() ? checkDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD) : 5 < gHour && gHour < 15) {
-        // Con ella, si hay fiesta se espera al día siguiente, para no perdérsela;
+    if (se_ha_ido() || (embarazada() ? checkDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD) : 5 < gHour && gHour < 15)) {
+        // Si él se ha ido, no hay bebé hasta que vuelva. Con ella, si hay fiesta se
+        // espera al día siguiente, para no perdérsela;
         // la Diosa viene por la tarde: hasta entonces es un día normal.
         esperaGuardada = gWifePregnancyCounter;
         gWifePregnancyCounter = ESPERA_BEBE - 1;
@@ -1069,6 +1146,11 @@ void pret_casa_despues(void) {
     if (esperaGuardada != 0) {
         gWifePregnancyCounter = esperaGuardada;
         esperaGuardada = 0;
+    }
+    if (maridoNota != 0) {
+        gWife = maridoNota;
+        npcAffection[POPURI] = amistadPopuri;
+        maridoNota = 0;
     }
     eligiendoCasa = 0;
 }
@@ -1109,10 +1191,11 @@ void pret_escena_antes(void) {
 RECOMP_HOOK("setDreamCutscenes")
 void pret_suenos_antes(void) {
     maridoFiebre = 0;
-    if (casado_con_rival() && checkLifeEventBit(HAVE_BABY)) {
+    if (casado_con_rival() && !se_ha_ido() && checkLifeEventBit(HAVE_BABY)) {
         maridoFiebre = gWife;
         gWife = ELLI;
     }
+    suenas_con_el();
 }
 
 RECOMP_HOOK_RETURN("setDreamCutscenes")
@@ -1121,19 +1204,23 @@ void pret_suenos_despues(void) {
         gWife = maridoFiebre;
         maridoFiebre = 0;
     }
+    ya_suenas();
 }
 
 // Tu cumpleaños, el aniversario y el cumpleaños del bebé: al entrar en la cocina
 // desde las cinco de la tarde, quien se ha casado contigo ha hecho la cena y te
 // pregunta qué día es (setKitchenCutscenes, src/game/cutscenes.c). Con un rival son
-// las de Popuri (13, 14 y 15) con él en su sitio. Solo esos días: en Acción de
-// Gracias el juego pondría la tarta que hace ella.
+// las de Popuri (13, 14 y 15) con él en su sitio. Y en Acción de Gracias, la tarta
+// (la 53): te la da al hablarle y luego te pregunta qué tal.
 static int hay_cena(void) {
     if (checkDailyEventBit(POPURI_CUTSCENE_DAILY)) {
         return 0;
     }
     if (checkLifeEventBit(HAVE_BABY) && !checkDailyEventBit(BIRTH_EVENT_DAILY) && babyBirthdaySeason == gSeason &&
         babyBirthdayDate == gDayOfMonth) {
+        return 1;
+    }
+    if (gSeason == WINTER && gDayOfMonth == 10 && 16 < gHour && gHour < 20) {
         return 1;
     }
     if (gPlayerBirthdaySeason == gSeason && gDayOfMonth == 25 && npcAffection[gWife] >= 100) {
@@ -1145,7 +1232,7 @@ static int hay_cena(void) {
 RECOMP_HOOK("setKitchenCutscenes")
 void pret_cocina_antes(void) {
     maridoCena = 0;
-    if (casado_con_rival() && hay_cena()) {
+    if (casado_con_rival() && !se_ha_ido() && hay_cena()) {
         maridoCena = gWife;
         amistadPopuri = npcAffection[POPURI];
         npcAffection[POPURI] = npcAffection[gWife];
@@ -1163,7 +1250,7 @@ void pret_cocina_despues(void) {
 }
 
 static int escena_de_cena(void) {
-    return gCutsceneIndex == CUTSCENE_HOUSE_POPURI_MARRIED_PLAYER_BIRTHDAY ||
+    return gCutsceneIndex == CUTSCENE_HOUSE_POPURI_MARRIED_PLAYER_BIRTHDAY || gCutsceneIndex == CUTSCENE_HOUSE_POPURI_MARRIED_THANKSGIVING ||
            gCutsceneIndex == CUTSCENE_HOUSE_POPURI_ANNIVERSARY || gCutsceneIndex == CUTSCENE_HOUSE_POPURI_BABY_BIRTHDAY;
 }
 
@@ -1205,6 +1292,19 @@ static int preparar_hijos(void) {
     if (maridoCena != 0 && escena_de_cena()) {
         gWife = maridoCena;
         cambiar_escena(cambios_cena, CUANTOS(cambios_cena));
+        gWife = POPURI;
+        return 1;
+    }
+    if (maridoNota != 0 && gCutsceneIndex == CUTSCENE_HOUSE_POPURI_LEAVES_MARRIAGE) {
+        // Los 50 puntos que baja la escena van a la cuenta de él al ejecutarse.
+        gWife = maridoNota;
+        cambiar_escena(cambios_nota, CUANTOS(cambios_nota));
+        gWife = POPURI;
+        return 1;
+    }
+    if (maridoPartera != 0 && gCutsceneIndex == CUTSCENE_VILLAGE2_POPURI_PREGNANT_MIDWIFE) {
+        gWife = maridoPartera;
+        cambiar_escena(cambios_partera, CUANTOS(cambios_partera));
         gWife = POPURI;
         return 1;
     }
@@ -1353,6 +1453,10 @@ static const TextoPret* texto_de_hijos(u16 banco, u16 mensaje) {
     if (banco == BABY_TEXT_INDEX && (mensaje == 15 || mensaje == 17)) {
         return &txt_hijo_papa[0]; // tu hijo no dice «Ma ma» ni «Maddur» por tu marido
     }
+    if (banco == VILLAGE_2_CUTSCENES_TEXT_INDEX && mensaje == 4 && gCutsceneIndex == CUTSCENE_VILLAGE2_POPURI_PREGNANT_MIDWIFE) {
+        setSpecialDialogueBit(AVISADO);
+        return &txt_partera[k];
+    }
     if (banco != HOUSE_CUTSCENES_TEXT_INDEX || !(gCutsceneFlags & CUTSCENE_ACTIVE)) {
         return NULL;
     }
@@ -1373,6 +1477,10 @@ static const TextoPret* texto_de_hijos(u16 banco, u16 mensaje) {
                 case 354: return &txt_hijo_sarampion[k];
             }
             break;
+        case CUTSCENE_HOUSE_POPURI_LEAVES_MARRIAGE:
+            return mensaje != 283 ? NULL : checkLifeEventBit(HAVE_BABY) ? &txt_nota_bebe[k] : &txt_nota[k];
+        case CUTSCENE_HOUSE_POPURI_MARRIED_THANKSGIVING:
+            return mensaje == 58 ? &txt_tarta_da[k] : mensaje == 59 ? &txt_tarta_come[k] : NULL;
         case CUTSCENE_HOUSE_POPURI_MARRIED_PLAYER_BIRTHDAY:
         case CUTSCENE_HOUSE_POPURI_ANNIVERSARY:
         case CUTSCENE_HOUSE_POPURI_BABY_BIRTHDAY:
@@ -1522,6 +1630,9 @@ static const TextoPret* frase_de_casado(int k, u16 mensaje) {
     const TextoPret* t = NULL;
     u8 n;
 
+    if (se_ha_ido()) {
+        return &txt_fechas[k][cuantas_fechas[k] - 1];
+    }
     if (!checkLifeEventBit(HAVE_BABY) && checkLifeEventBit(WIFE_PREGNANT) && !checkSpecialDialogueBit(AVISADO) &&
         embarazada()) {
         setSpecialDialogueBit(AVISADO);

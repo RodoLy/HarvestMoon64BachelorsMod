@@ -1,0 +1,20 @@
+# Símbolos de la decomp (config/us/symbol_addrs.txt y common_bss.ld)
+gCutsceneIndex = 0x801c3b66
+gCutsceneCompletionFlags = 0x801891d4
+gHappiness = 0x80182fb8
+npcAffection = 0x801c3f90
+gHour = 0x801fb5ca
+gItemBeingHeld = 0x802373c8
+gCameraRotationOffset = 0x8021e6d0
+_fireworksSfxSegmentRomStart = 0x00ffdcf0
+_fireworksSfxSegmentRomEnd = 0x00ffdee0
+_newYearSunriseSegmentRomStart = 0x00ff6ed0
+_newYearSunriseSegmentRomEnd = 0x00ff7d80
+_funeralIntroTextureSegmentRomStart = 0x00cad610
+_funeralIntroTextureSegmentRomEnd = 0x00cb4d10
+_funeralIntroAssetsIndexSegmentRomStart = 0x00cb4d10
+_funeralIntroAssetsIndexSegmentRomEnd = 0x00cb4d30
+_moonMountainBackgroundTextureSegmentRomStart = 0x00cb4d30
+_moonMountainBackgroundTextureSegmentRomEnd = 0x00cb9920
+_moonMountainBackgroundAssetsIndexSegmentRomStart = 0x00cb9920
+_moonMountainBackgroundAssetsIndexSegmentRomEnd = 0x00cb9940

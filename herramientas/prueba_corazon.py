@@ -24,9 +24,10 @@ NOMBRES = ["regalo", "propio", "confianza", "salida", "declara"]
 AMISTAD = [80, 130, 155, 175, 195]
 VISTO = 384
 FARM, LIBRARY, ROAD, BARN, BAKERY, M1, M2, BEACH, VINES, CELLAR = 0, 100, 20, 79, 89, 27, 31, 40, 46, 83
-LUGAR = [[FARM, LIBRARY, ROAD, 1, FARM], [1, FARM, BARN, FARM, FARM], [FARM, BAKERY, M1, FARM, 1], [FARM, M2, BEACH, FARM, FARM], [FARM, VINES, CELLAR, FARM, FARM]]
-HORA = [[13, 13, 13, 18, 8], [13, 8, 9, 18, 10], [13, 10, 10, 17, 10], [13, 10, 10, 18, 8], [13, 10, 10, 19, 13]]
-DIA = [[1, 0, 2, 0, 3], [0, 1, 1, 1, 2], [2, 3, 1, 6, 3], [2, 4, 2, 5, 1], [1, 2, 3, 4, 4]]  # domingo 0
+RANCHO, CALLE = 41, 53  # por el camino, y al salir de la panadería
+LUGAR = [[FARM, LIBRARY, ROAD, 1, FARM], [1, FARM, BARN, FARM, RANCHO], [FARM, BAKERY, M1, FARM, CALLE], [FARM, M2, BEACH, FARM, M1], [FARM, VINES, CELLAR, FARM, VINES]]
+HORA = [[13, 13, 13, 18, 8], [13, 8, 9, 18, 14], [13, 10, 10, 17, 10], [13, 10, 10, 18, 10], [13, 10, 10, 19, 13]]
+DIA = [[1, 0, 2, 0, 3], [0, 1, 1, 1, 2], [2, 3, 1, 6, 3], [2, 4, 2, 5, 5], [1, 2, 3, 4, 4]]  # domingo 0
 SALIDA = [35, 43, 96, 37, 39]
 MARRIED, HAVE_BABY, ENGAGED, PREGNANT, CASADA, CLIFF_GONE, CLIFF_ARRIVED = 0, 1, 15, 31, 26, 45, 65  # lifeEventBits; CASADA: Maria con Harris
 FATIGA, PERRO = 0x71, 0x1F  # gPlayer.fatigueCounter y el DOG_ACTIVE de dogInfo
@@ -79,6 +80,8 @@ def con_fotos(j, nombre):
 
 
 ESPERA = (-344.0, 152.0)  # delante de la puerta
+EN_EL_MONTE = (0.0, 0.0)  # Cliff, para declararse
+EN_EL_VINEDO = (320.0, 28.0)  # Kai
 DESDE = [(0, 1), (1, 0), (0, -1), (-1, 0), (0, -1)]  # de qué lado le hablas a cada uno
 EL = 30
 
@@ -89,14 +92,15 @@ def donde(j, e):
 
 def esperando(j):
     x, z = donde(j, EL)
-    return abs(x - ESPERA[0]) < 8 and z == ESPERA[1] and p.espera_que_le_hablen(j) == EL
+    return min(abs(x - a) + abs(z - b) for a, b in (ESPERA, EN_EL_MONTE, EN_EL_VINEDO)) < 8 and p.espera_que_le_hablen(j) == EL
 
 
 def toca_a(j, dx, dz):
     """Llegas andando por ese lado, con la palanca, y tocas A hasta que te hace caso (o no)."""
     j.avanza(12)
     y, lejos = j.f32("entities", 0x2C), 48
-    desde = ESPERA[0] + lejos * dx, ESPERA[1] + lejos * dz
+    ahi = donde(j, EL)
+    desde = ahi[0] + lejos * dx, ahi[1] + lejos * dz
 
     def ponte():
         j.pon("entities", struct.pack(">3f", desde[0], y, desde[1]), 0x28)
@@ -121,7 +125,11 @@ def le_hablas(j, k, foto):
     """Te saluda de lejos, espera, y mientras tanto andas; luego vas y le hablas."""
     p.sigue(j, esperando, "que espere en la puerta", 3000, siempre=foto)
     assert not j.u32("gCutsceneCompletionFlags") & 0x40000001
-    x, z, hora = -344.0, 210.0, j.u8("gHour")  # lejos de la salida
+    (x, z), hora = donde(j, EL), j.u8("gHour")
+    j.avanza(60)  # que acabe de abrirse la pantalla
+    j.p8("gHour", hora)
+    j.p8("gMinutes", 0)
+    z += 58  # lejos de la salida
     j.pon("entities", struct.pack(">3f", x, j.f32("entities", 0x6C * EL + 0x2C), z), 0x28)
     j.avanza(4)
     for _ in range(12):
@@ -149,7 +157,7 @@ def suceso(k, n, respuesta=0):
         p.ve(j, LUGAR[k][n], HORA[k][n])
         p.sigue(j, lambda j: j.escena == 540 + 10 * k + n, "que empiece", 300)
         cada = 30 if FOTOS else 12
-        visita = LUGAR[k][n] == FARM and n in (0, 3, 4) or LUGAR[k][n] == 1
+        visita = n in (0, 3) or n == 4 and k in (0, 3, 4)
         if visita:
             le_hablas(j, k, foto)
         p.sigue(j, lambda j: j.escena != 540 + 10 * k + n, "que acabe", 20000, elige=(respuesta,), siempre=foto, cada=cada)
@@ -200,7 +208,7 @@ def no_vas(k, n):
     def juega():
         j = prepara(k, n, AMISTAD[n], DIA[k][n])
         escena = 540 + 10 * k + n
-        p.ve(j, FARM, HORA[k][n])
+        p.ve(j, LUGAR[k][n], HORA[k][n])
         p.sigue(j, esperando, "que espere", 3000)
         hasta = HASTA[k][n]
         j.p8("gHour", hasta)
@@ -210,10 +218,10 @@ def no_vas(k, n):
         p.sigue(j, p.libre, "que se vaya", 1500)
         assert not j.bit("lifeEventBits", VISTO + 8 * k + n), "cuenta como visto"
         assert j.u8("npcAffection", 6 + k) == AMISTAD[n]
-        p.ve(j, FARM, HORA[k][n])
+        p.ve(j, LUGAR[k][n], HORA[k][n])
         p.sigue(j, p.libre, "volver el mismo día", 1500)
         j.llama("resetDailyBits")
-        p.ve(j, FARM, HORA[k][n])
+        p.ve(j, LUGAR[k][n], HORA[k][n])
         p.sigue(j, lambda j: j.escena == escena, "que vuelva otro día", 300)
         return "se va y vuelve"
     return juega
@@ -251,9 +259,15 @@ def con_algo_en_las_manos():
 
 
 CASA = 58
-HASTA = [[16, 0, 0, 19, 11], [16, 0, 0, 19, 16], [16, 0, 0, 19, 16], [16, 0, 0, 19, 11], [16, 0, 0, 19, 16]]
+HASTA = [[16, 0, 0, 19, 11], [16, 0, 0, 19, 0], [16, 0, 0, 19, 0], [16, 0, 0, 19, 16], [16, 0, 0, 19, 16]]
 DICE_ENFERMO = ["S—sorry", "they rest", "ginger", "hunters", "Are you OK"]
 NO_SALE = {
+    "Gray, un jueves": lambda: (prepara(1, 4, 200, 4), RANCHO, 14),
+    "Gray, saliendo de la tienda": lambda: (prepara(1, 4, 200, 2), 43, 14),
+    "Jeff, llegando por la calle": lambda: (prepara(2, 4, 200, 3), 50, 10),
+    "Cliff, un miércoles": lambda: (prepara(3, 4, 200, 3), M1, 10),
+    "Kai, en invierno": lambda: (invierno(prepara(4, 4, 200, 4)), VINES, 13),
+    "Gray, en la granja": lambda: (prepara(1, 4, 200, 2), FARM, 10),
     "poca amistad": lambda: (prepara(0, 0, 79, 1), FARM, 13),
     "sin el anterior": lambda: (prepara(0, 0, 200, 0), LIBRARY, 13),
     "a deshora": lambda: (prepara(0, 0, 100, 1), FARM, 10),
@@ -268,6 +282,11 @@ NO_SALE = {
 
 def apagado(j):
     j.L.opcion(b"corazon", 1)
+    return j
+
+
+def invierno(j):
+    j.p8("gSeason", 4)
     return j
 
 
@@ -311,7 +330,7 @@ def al_cargar_otra_vez():
 
 CASOS = {f"{NOMBRES[n]}{r or ''}_{p.RIVALES[k]}": suceso(k, n, r) for n in range(5) for k in range(5) for r in ((0, 1) if n in (2, 3, 4) else (0,))}
 CASOS.update({f"enfermo_{p.RIVALES[k]}": enfermo(k) for k in range(5)})
-CASOS.update({f"no vas_{NOMBRES[n]}_{p.RIVALES[k]}": no_vas(k, n) for n in (0, 3, 4) for k in range(5)})
+CASOS.update({f"no vas_{NOMBRES[n]}_{p.RIVALES[k]}": no_vas(k, n) for n in (0, 3, 4) for k in range(5) if HASTA[k][n]})
 CASOS["entras en casa"] = entras_en_casa
 CASOS["con algo en las manos"] = con_algo_en_las_manos
 CASOS["enfermo_ella"] = enfermo(0, 135)

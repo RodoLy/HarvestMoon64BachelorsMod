@@ -1,5 +1,8 @@
-# Símbolos de la decomp (config/us/symbol_addrs.txt)
+# Símbolos de la decomp (config/us/symbol_addrs.txt y common_bss.ld)
 gCutsceneIndex = 0x801c3b66
 gCutsceneCompletionFlags = 0x801891d4
 gHappiness = 0x80182fb8
 npcAffection = 0x801c3f90
+gHour = 0x801fb5ca
+gItemBeingHeld = 0x802373c8
+gCameraRotationOffset = 0x8021e6d0

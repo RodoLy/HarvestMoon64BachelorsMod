@@ -3,8 +3,9 @@ juego que sale en ese momento, partida en páginas como en la caja de texto y co
 su origen. Lee lo que escribe textos_pretendientes.py --hoja y los retratos de
 retratos.py.
 
-Uso (desde la raíz del repositorio): python hoja_frases.py <hoja.json> <retratos/> <salida.html> [--corazon]
-Con --corazon, solo los sucesos de corazón, escena por escena.
+Uso (desde la raíz del repositorio): python hoja_frases.py <hoja.json> <retratos/> <salida.html> [--corazon | --fechas <fotos/>]
+Con --corazon, solo los sucesos de corazón, escena por escena. Con --fechas, solo los
+de la 0.7.0 (fechas señaladas, apuros y de casados), con una foto de cada uno.
 """
 import base64
 import html
@@ -124,6 +125,63 @@ def sucesos(q, grupos):
     return "".join(t) + "</div>"
 
 
+# Los de la 0.7.0: título, cuándo, y sus frases en orden (de FECHAS, o de otro grupo).
+FECHAS_TITULOS = (
+    ("cumple", "Tu cumpleaños", "Viene a la granja con un regalo. Con más amistad añade algo.",
+     (("hola", "Te felicita"), ("da", "Te lo da"), ("come", "Al probarlo"), ("mas", "Con más amistad"), ("adios", "Al irse"))),
+    ("fuegos", "Fuegos artificiales (1 de verano)", "Viene a invitarte de día y esa noche los veis juntos.",
+     (("?", "Te invita"), ("si", "Dices que sí"), ("no", "Dices que no"), ("antes", "Ya allí"), ("mira", "Mirándolos"), ("acaba", "Al acabar"), ("bengala", "Con las bengalas"))),
+    ("gracias", "Acción de Gracias (10 de invierno)", "Viene con algo hecho por él.",
+     (("da", "Te lo da"), ("come", "Al probarlo"), ("adios", "Al irse"))),
+    ("estrellas", "Noche de las Estrellas (24 de invierno)", "Cada uno la pasa en un sitio suyo.",
+     (("?", "Te invita"), ("si", "Dices que sí"), ("no", "Dices que no"), ("camino", "Al llegar"), ("te", "Te da té"), ("cielo", "Mirando el cielo"), ("deseo", "El deseo"))),
+    ("alba", "Primer amanecer del año", "Te invita el 30 de invierno y subís a la montaña.",
+     (("?", "Te invita"), ("si", "Dices que sí"), ("no", "Dices que no"), ("frio", "Esperando"), ("sol", "Sale el sol"), ("cartas", "Después"))),
+    ("sueno", "El sueño", "Una noche sueñas con un niño que conociste de pequeña.", (("sueno", "Narrado, sin cara"),)),
+    ("tobillo", "Se tuerce el tobillo", "Te lo encuentras y eliges: «Help him walk» o «Get somebody».",
+     (("?", "Te lo encuentras"), ("a", "Le ayudas a andar"), ("b", "Buscas a alguien"), ("gracias", "Al final"))),
+    ("malo", "Está enfermo y le ayudas", "Eliges: «Go to bed» o «I’ll help you».",
+     (("?", "Te lo encuentras"), ("a", "Le mandas a la cama"), ("b", "Le ayudas"), ("gracias", "Al final"))),
+    ("tarta", "Casados: cena de Acción de Gracias", "En la cocina, el 10 de invierno.", (("txt_tarta_da", "Te la da"), ("txt_tarta_come", "Después"))),
+    ("cuida", "Casados: te cuida si caes en cama", "", (("txt_cuida", "Con la sopa"), ("txt_cuida_adios", "Al dejarte dormir"))),
+    ("partera", "Casados: la visita a la partera", "Cuando te dice que esperas un bebé (jugando como Claire).", (("txt_partera", "Lo que contesta él"),)),
+    ("se_va", "Casados: se va de casa y vas a buscarlo", "Solo si dejas de hacerle caso y la amistad baja de 100. Eliges: «Let’s go home» o «I’ll come later».",
+     (("txt_nota", "La nota que deja"), ("txt_nota_bebe", "La nota, si hay bebé"), ("?", "Lo encuentras"), ("pena", "Te lo cuenta"), ("si", "«Let’s go home»"), ("no", "«I’ll come later»"))),
+)
+
+
+def fechas(q, grupos, fotos):
+    from textos_fechas import FECHAS, PREGUNTAS, SUENOS
+    i, suyas, t = RIVALES.index(q), dict(FECHAS[q]), []
+    hechas = set()
+    for clave, titulo, nota, frases in FECHAS_TITULOS:
+        raiz = "vuelve" if clave == "se_va" else clave
+        g = next(fotos.glob(f"{clave}_{q.lower()}.png"))
+        t.append(f"<h3>{titulo}</h3><div class='suceso'><img alt='' src='data:image/png;base64,{base64.b64encode(g.read_bytes()).decode()}'><p class='nota'>{nota}</p></div><div class='reja'>")
+        n = 0
+        for k, cuando in frases:
+            if k == "?":
+                f = PREGUNTAS[raiz][i]
+            elif k == "sueno":
+                f = SUENOS[i]
+            elif k.startswith("txt_"):
+                f = grupos[k][0]
+            elif f"{raiz}_{k}" in suyas:
+                f = suyas[f"{raiz}_{k}"]
+                hechas.add(f"{raiz}_{k}")
+            else:
+                continue
+            n += 1
+            if f[0] == "juego":
+                f = grupos["txt_fechas"][list(suyas).index(f"{raiz}_{k}")]
+            else:
+                f = (f[0], f[2], f[1]) if not k.startswith("txt_") else f
+            t.append(tarjeta(f"{n}. {cuando}", *f))
+        t.append("</div>")
+    assert hechas == set(suyas), set(suyas) - hechas
+    return "".join(t)
+
+
 PUEBLO = {
     "txt_cosecha_jeff": ["Fiesta de la Cosecha, si le dices que ha engordado"],
     "txt_baile_alcalde": ["El alcalde, si eres el rey de las Flores y no bailas con la diosa"],
@@ -181,7 +239,7 @@ def paginas(texto):
 def tarjeta(titulo, clase, origen, texto):
     if clase == "mod" and origen.startswith("nuestra"):
         clase, origen = "nuestra", origen[len("nuestra"):].strip(" ;,")
-    cajas = "".join(f'<div class="caja">{cara(*c)}<pre>{html.escape(chr(10).join(x.strip() for x in l if x.strip()))}</pre></div>' for c, l in paginas(texto))
+    cajas = "".join(f'<div class="caja">{cara(*c) if c else ""}<pre>{html.escape(chr(10).join(x.strip() for x in l if x.strip()))}</pre></div>' for c, l in paginas(texto))
     etiqueta = {"original": "del juego, tal cual", "mod": "sale de", "nuestra": "nuestra"}[clase]
     return f'<section><h4>{html.escape(titulo)}</h4>{cajas}<p class="{clase}"><b>{etiqueta}</b> {html.escape(origen)}</p></section>'
 
@@ -199,6 +257,9 @@ for q in RIVALES:
     if "--corazon" in sys.argv:
         cuerpo.append(f'<article id="{q}"><h2>{q}</h2>' + sucesos(q, grupos) + "</article>")
         continue
+    if "--fechas" in sys.argv:
+        cuerpo.append(f'<article id="{q}"><h2>{q}</h2>' + fechas(q, grupos, Path(sys.argv[sys.argv.index("--fechas") + 1])) + "</article>")
+        continue
     t = [f'<article id="{q}"><h2>{q}</h2><p class="nota">Además se quedan {len(grupos["vale"])} frases suyas de cada día (estaciones, lluvia, su trabajo), que alternan con las de casado.</p>']
     for seccion, situaciones in SECCIONES.items():
         t.append(f'<h3>{seccion}</h3><div class="reja">')
@@ -208,7 +269,7 @@ for q in RIVALES:
             t += [tarjeta(titulo + (f", frase {i + 1}" if len(g) > 1 else ""), *f) for i, f in enumerate(g)]
         t.append("</div>")
     faltan = set(grupos) - vistas - {"vale", "txt_boda", "txt_hijo_adoptado", "txt_cosecha"}
-    faltan = {n for n in faltan if not n.startswith("txt_corazon")}
+    faltan = {n for n in faltan if not n.startswith(("txt_corazon", "txt_fechas", "txt_tarta", "txt_cuida", "txt_partera", "txt_nota", "txt_menu", "txt_pide", "txt_sueno"))}
     if faltan:
         sys.exit(f"sin título: {sorted(faltan)}")
     cuerpo.append("".join(t) + "</article>")
@@ -219,10 +280,10 @@ for nombre, titulos in PUEBLO.items():
     t += [tarjeta(titulo, *x[2:]) for titulo, x in zip(titulos, g)]
 if "--corazon" in sys.argv:
     hoja = [x for x in hoja if x[0].startswith("txt_corazon")]
-else:
+elif "--fechas" not in sys.argv:
     cuerpo.append("".join(t) + "</div></article>")
 
-indice = "".join(f'<a href="#{q}">{q.replace("Pueblo", "El pueblo")}</a>' for q in RIVALES + (() if "--corazon" in sys.argv else ("Pueblo",)))
+indice = "".join(f'<a href="#{q}">{q.replace("Pueblo", "El pueblo")}</a>' for q in RIVALES + (() if {"--corazon", "--fechas"} & set(sys.argv) else ("Pueblo",)))
 retratos = "".join(f".{c}{{width:{w + w // 4}px;height:{h + h // 4}px;background-image:url(data:image/png;base64,{d})}}\n" for c, (d, w, h) in usadas.items())
 Path(sys.argv[3]).write_text("""<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Frases de los pretendientes</title>
 <style>
@@ -232,6 +293,7 @@ article{scroll-margin-top:44px}
 h2{margin:22px 0 4px;font-size:26px}h3{margin:20px 0 8px;font-size:18px;border-bottom:1px solid #d8cbb3}h4{margin:0 0 6px;font:600 13px/1.3 system-ui,sans-serif;color:#6a4b2a}
 .nota{margin:0 0 12px;font:13px system-ui,sans-serif;color:#6b5f50}
 .reja{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:12px}
+.suceso{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 12px}.suceso img{width:320px;max-width:100%;border-radius:6px}.suceso .nota{flex:1 1 240px;font-size:14px}
 section{background:#fffdf7;border:1px solid #d8cbb3;border-radius:8px;padding:10px;break-inside:avoid}
 .caja{display:flex;gap:10px;align-items:center;background:#3f5e8c;border:2px solid #e8d9a8;border-radius:8px;padding:5px 10px;margin:0 0 6px;min-height:62px}
 .r{flex:none;background-size:100% 100%;image-rendering:pixelated}

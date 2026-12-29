@@ -4,6 +4,7 @@ tmp/
 __pycache__/
 mod/src/*.h
 !mod/src/corazon.h
+!mod/src/fechas.h
 datos/*.cutscene
 
 # Nada de los juegos

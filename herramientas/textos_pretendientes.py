@@ -40,29 +40,9 @@ import sys
 import types
 from pathlib import Path
 
-RIVALES = ["Harris", "Gray", "Jeff", "Cliff", "Kai"]
-W = "[WAIT_WITH_ICON]"
-
-
-def juego(banco, n):
-    """Una frase del juego, tal cual y con su cara: se lee de la ROM."""
-    return ("juego", banco, n)
-
-
-def di(rival, texto, origen):
-    """Un texto del mod. | cambia de línea, // de página, <n> de cara y <*> pone el
-    emblema del juego, que sale en lo que no es hablar: «(Looks happy)»."""
-    texto = texto.replace("<*>", "[CHARACTER_AVATAR:PLAYER_ENGRAVING_LOGO_1]")
-    texto = re.sub(r"<(\d)>", lambda m: f"[CHARACTER_AVATAR:{rival.upper()}_{m[1]}]", texto)
-    texto = texto.replace(" // ", W + "\n").replace("|", "\n").replace("'", "’")
-    return ("mod", texto + " ", origen)
-
-
-def H(t, o): return di("Harris", t, o)
-def G(t, o): return di("Gray", t, o)
-def J(t, o): return di("Jeff", t, o)
-def C(t, o): return di("Cliff", t, o)
-def K(t, o): return di("Kai", t, o)
+from textos_base import C, G, H, J, K, RIVALES, W, di, juego
+from textos_fechas import (CUIDA, CUIDA_ADIOS, FECHAS, MENU_MALO, MENU_TOBILLO, MENU_VUELVE, NOTA, NOTA_BEBE, PARTERA_DICE, PREGUNTAS, SUENOS, TARTA_COME,
+                           TARTA_DA)
 
 
 # Cumpleaños y aniversario: la cena que el juego hace con la esposa (casa 13, 14 y
@@ -764,7 +744,7 @@ CORAZON = {
         "salida_ensenar": K("<3>I want to show|it to you! // <1>The oranges, the|sea... // And all my noisy|brothers!", "Kai 11 y 13; Harvest Moon Girl, su isla"),
         "salida_adios": K("<1>It's late! Let's|go back!", "nuestra"),
         # 5. A gritos.
-        "declara_corre": K("<2>Phew...I ran all|the way here...", "Kai 76"),
+        "declara_espera": K("<1>Oh, hi|[PLAYER_NAME]. // <2>I was waiting|for you.", "Kai 47 y 79"),
         "declara_valor": K("<2>I haven't had|the guts to say|this. It's // shameful!", "Kai 29 y 30"),
         "declara_dice": K("<3>I like you,|[PLAYER_NAME]!!", "nuestra, a gritos"),
         "declara_mas": K("<1>I said it! // <2>...Do you think|the whole|village heard?", "nuestra"),
@@ -823,9 +803,9 @@ QUIEN = {"txt_baile_alcalde": ["Mayor"], "txt_cosecha_jeff": ["Jeff"], "txt_hijo
 
 # Aquí «he/his/him» es el abuelo, el bebé (en el juego siempre es niño) o tu
 # marido, y «she», la Diosa; nunca quien juega.
-HABLAN_DE_OTRO = {"txt_final_" + n for n in ("deseo", "palabras", "averiguaste", "si_bebe", "si")} | {"txt_vecinos", "txt_cena_menu"}
+HABLAN_DE_OTRO = {"txt_final_" + n for n in ("deseo", "palabras", "averiguaste", "si_bebe", "si")} | {"txt_vecinos", "txt_cena_menu", "txt_menu_tobillo", "txt_sueno"}
 # Hablan de un perro, de Cain, del dueño de las viñas o de quien te mira en el banco.
-DE_OTRO = {"Good boy.", "I hatched Cain from an egg. ...So, he thinks I’m his father.", "Tell him Let me try it",
+DE_OTRO = {"Good boy.", "Don’t call Ann. ......She’ll laugh.", "I hatched Cain from an egg. ...So, he thinks I’m his father.", "Tell him Let me try it",
            "What should I do? If it’s no good, he’ll shout at me..."}
 DE_HIJOS = re.compile(r"txt_hijos?_")
 # Y ahí siguen prohibidas las que solo pueden ser de quien juega.
@@ -925,6 +905,12 @@ def main():
                ("txt_corazon_declara", CORAZON_DECLARA, FILAS), ("txt_corazon_declara_menu", CORAZON_DECLARA_MENU, 2),
                ("txt_corazon_enfermo", CORAZON_ENFERMO, FILAS), ("txt_corazon_enfermo_adios", CORAZON_ENFERMO_ADIOS, FILAS)]
 
+    grupos += [(f"txt_fechas_{r.lower()}", list(FECHAS[r].values()), FILAS) for r in RIVALES]
+    grupos += [(f"txt_pide_{n}", t, FILAS) for n, t in PREGUNTAS.items()]
+    grupos += [("txt_menu_tobillo", [MENU_TOBILLO], 2), ("txt_menu_malo", [MENU_MALO], 2), ("txt_menu_vuelve", [MENU_VUELVE], 2), ("txt_sueno", SUENOS, FILAS),
+               ("txt_cuida", CUIDA, FILAS), ("txt_cuida_adios", CUIDA_ADIOS, FILAS), ("txt_tarta_da", TARTA_DA, FILAS), ("txt_tarta_come", TARTA_COME, FILAS),
+               ("txt_partera", PARTERA_DICE, FILAS), ("txt_nota", NOTA, FILAS), ("txt_nota_bebe", NOTA_BEBE, FILAS)]
+
     errores, hoja = [], []
     salida = [
         "/* Generado por herramientas/textos_pretendientes.py (no editar a mano).",
@@ -983,6 +969,9 @@ def main():
     salida.append("")
     salida.append("static const TextoPret* const txt_corazon[5] = { " + ", ".join(f"txt_corazon_{r.lower()}" for r in RIVALES) + " };")
     salida.append("static const u8 cuantas_corazon[5] = { " + ", ".join(str(len(CORAZON[r])) for r in RIVALES) + " };")
+    salida.append("")
+    salida.append("static const TextoPret* const txt_fechas[5] = { " + ", ".join(f"txt_fechas_{r.lower()}" for r in RIVALES) + " };")
+    salida.append("static const u8 cuantas_fechas[5] = { " + ", ".join(str(len(FECHAS[r])) for r in RIVALES) + " };")
     salida.append("")
     salida.append("/* De quién y cuál es la que cambia cada una de txt_hijo_adoptado. */")
     salida.append("static const u16 cual_hijo_adoptado[][2] = { " + ", ".join(f"{{ {macro(b)}, {n} }}" for b, n, _ in ADOPTADO) + " };")

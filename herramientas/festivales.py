@@ -38,7 +38,7 @@ R = ROM.read_bytes()
 rom.set_rom_path(ROM)
 GWIFE, AMISTAD = 0x802373E9, 0x801C3F90
 BANCOS = {"granja": (0x100180, 0x109920), "monte": (0x10F980, 0x115310), "luciernagas": (0x136930, 0x1385E0),
-          "final": (0x14B8F0, 0x150120), "flores": (0x12FE90, 0x134510), "cosecha": (0x13AFC0, 0x13D470), "casa": (0x109920, 0x10EA80)}
+          "final": (0x14B8F0, 0x150120), "flores": (0x12FE90, 0x134510), "cosecha": (0x13AFC0, 0x13D470), "casa": (0x109920, 0x10EA80), "pueblo2": (0x120910, 0x123000)}
 
 
 def busca(banco, patron):
@@ -132,6 +132,19 @@ if __name__ == "__main__":
     sitio = h16(2) + struct.pack(">3h", -112, 0, -64)  # SET_COORDINATES, y mirar al este
     pon("cena", "POSE", [x + 12 for x in busca("casa", sitio) if R[0x109920 + x + 12:][:4] == h16(38, 122)], 3, 0, 56)
 
+    # Se va de casa (47, la de Popuri): la nota se lee según con quién estás casado.
+    con = lambda k: h16(20) + bytes([k, k]) + struct.pack(">I", GWIFE)
+    nota = [x for x in busca("casa", PAREJA) if all(R[0x109920 + x + 12 * (k - 1):][:8] == con(k) for k in range(5))]
+    pon("nota", "PAREJA", nota, 1, 2)
+    pon("nota", "AMISTAD", [x for x in busca("casa", struct.pack(">I", AMISTAD + 1))
+                            if R[0x109920 + x - 8:][:4] == struct.pack(">2h", 53, -50)], 1)
+
+    # Con la partera (501, la de Popuri).
+    aqui = lambda l: [x for x in l if 0x120D5C <= 0x120910 + x < 0x1210D8]
+    pon("partera", "DIBUJO", aqui(busca("pueblo2", h16(47, 37, 2, 1))), 1, 4)
+    pon("partera", "AMISTAD", aqui(busca("pueblo2", struct.pack(">I", AMISTAD + 1))), 1)
+    pon("partera", "DIALOGO", [x for x in busca("pueblo2", h16(62, 0, 8, 0)) if 0x120910 + x == 0x121254 + 12], 1, 4)
+
     # «Si gSumGirlsWithHighAffection es 0 (nadie), nada»: siempre nada.
     pon("flores", "NADIE_CAMBIA", busca("flores", h16(20, 0) + struct.pack(">I", 0x80204FB0)), 5, 2)
     for banco, desde in (("flores", {6: 30, 7: 50, 8: 30, 9: 50, 10: 50}), ("cosecha", {7: 100, 9: 100, 10: 100})):
@@ -146,7 +159,7 @@ if __name__ == "__main__":
               ("flowerFestival", "FLOWER_FESTIVAL_TEXT_INDEX", 4, {90: 92, 91: 89}),
               ("newYearFestival", "NEW_YEAR_FESTIVAL_TEXT_INDEX", 4, {42: 44})]
     s = ["/* Generado por herramientas/festivales.py (no editar a mano). */", "",
-         "enum { " + ", ".join(["PAREJA", "DIBUJO", "AMISTAD", "POSE", "ESPERA", "EJECUTOR", "SE_QUEDA", "NO_VIENE", "BRAZOS", "BESO", "NADIE_CAMBIA", "VIENE"]) + " };",
+         "enum { " + ", ".join(["PAREJA", "DIBUJO", "AMISTAD", "POSE", "ESPERA", "EJECUTOR", "SE_QUEDA", "NO_VIENE", "BRAZOS", "BESO", "NADIE_CAMBIA", "VIENE", "DIALOGO"]) + " };",
          "typedef struct { u16 sitio; u8 tipo; u8 valor; } CambioEscena;", ""]
     for b, l in cambios.items():
         s.append(f"static const CambioEscena cambios_{b}[{len(l)}] = {{ " + ", ".join(f"{{ 0x{x:X}, {t}, {v} }}" for x, t, v in l) + " };")

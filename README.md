@@ -4,7 +4,7 @@
 
 A mod for **Harvest Moon 64: Recompiled** that lets you marry the girls' rivals: **Harris, Gray, Jeff, Cliff or Kai**. You can play as the boy, or as the farm girl with my other mod, [Farm Girl (Back to Nature)](https://github.com/RodoLy/HarvestMoon64FarmGirlMod). Each one works alone, and they work together.
 
-Version 0.6.1 · by RodoLy
+Version 0.7.0 · by RodoLy
 
 > [!NOTE]
 > **This mod was made with the help of AI.** I directed it and supervised every step: what to do, how each character should talk, testing it on my own PC and deciding what stays. If you don't like that it was made with AI's help, that's fine: just don't use it.
@@ -12,9 +12,12 @@ Version 0.6.1 · by RodoLy
 ## Features
 
 - **Courting:** talk to a rival to see his friendship heart. At 201 (the pink heart) Rick sells the blue feather. Give it to him and the wedding is on Sunday.
-- **Heart events:** five scenes with each boy while you are single, in order as his friendship grows: a gift at your farm, a visit to his favorite place, something he tells nobody, an evening out and what he feels. He comes to your farm the way visitors do in the original: he waits in front of your house until you talk to him. When he tells you he likes you, you can say yes or no. If you get sick and he likes you more than any girl does, he comes to take care of you.
+- **Heart events:** five scenes with each boy while you are single, in order as his friendship grows: a gift at your farm, a visit to his favorite place, something he tells nobody, an evening out and what he feels. He comes to your farm the way visitors do in the original: he waits in front of your house until you talk to him. When he tells you he likes you, you can say yes or no; each one does it in his own place, like the girls: Gray at the ranch, Jeff as you leave the bakery, Cliff on the mountain, Kai at the vineyard and Harris at your farm, with a letter. If you get sick and he likes you more than any girl does, he comes to take care of you.
+- **Special days:** the one who likes you most comes on your birthday and on Thanksgiving, and invites you to the fireworks, the Star Night and the first sunrise of the year. If one of the girls was going to come, she goes first.
+- **Once with each boy:** a dream about a boy you met as a child, a twisted ankle and the day he works with a cold. You choose how to help him.
 - **Time to propose:** a rival marries his own girl only at 255 friendship, the maximum. In the original game it is 200, and you can go back to that in the options. Your fiancé or husband never marries her.
-- **Married life:** he is home from evening to morning, on his days off and on festival days, sleeps in your bed and says new things every day. He makes dinner on your birthday, on your anniversary and on the baby's birthday.
+- **Married life:** he is home from evening to morning, on his days off and on festival days, sleeps in your bed and says new things every day. He makes dinner on your birthday, on your anniversary and on the baby's birthday, bakes a cake on Thanksgiving, takes care of you when you are sick in bed and goes with you to the midwife.
+- **Talk to him:** his friendship goes down a little every day, as with the wives. If it gets too low he leaves home and writes a note; go and find him to make up.
 - **Festivals:** the couple nights are with him, and you can ask any of the five to dance at the Flower Festival and the Harvest Festival. If Claire is the Goddess of the Flower Festival, she can choose one of them too.
 - **Children:** the farm girl gets pregnant when she is married to a rival. When two boys or two girls are married, the Harvest Goddess brings them a baby to adopt, and each partner answers in their own way.
 - **Lines that fit:** where the game already has a line that works, he says that one. The new ones follow how he talks in Harvest Moon 64, with the matching face.
@@ -33,7 +36,7 @@ If you marry a rival, keep the mod enabled for that save: the original game does
 
 - *Rival wedding friendship*: 255 (default) or 200, as in the original game.
 - *Having a baby*: Automatic (default), Pregnancy or Harvest Goddess.
-- *Heart events*: On (default) or Off.
+- *Heart events*: On (default) or Off. It also covers the special days and the other scenes while you are single.
 
 ## Building
 

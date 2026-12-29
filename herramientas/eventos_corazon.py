@@ -16,7 +16,8 @@ que se dan; el 3 y el 4, los bocadillos (!, ♥...) de él y del jugador; el 5, 
 El guion va seguido, sin rutinas que vuelvan: cada ejecutor solo recuerda una vuelta.
 Las tres de la granja que no son la de tu perro son visitas como las del juego
 (farmVisits.cutscene): saluda de lejos, espera delante de casa y tú sigues suelto; la
-escena empieza cuando le hablas y, si no vas, se marcha a su hora. El bit 30
+escena empieza cuando le hablas y, si no vas, se marcha a su hora. Cliff, para
+declararse, espera igual en el monte, como Popuri (mountainCutscenes, 342). El bit 30
 (CUTSCENE_COMPLETION_CONDITIONAL_OUTCOME) dice que se ha hecho: has hablado con él y, en
 la salida, le has dicho que sí.
 
@@ -25,6 +26,7 @@ Uso (desde la raíz del repositorio):
 """
 import re
 import sys
+from pathlib import Path
 
 sys.path.insert(0, "herramientas")
 from textos_pretendientes import CORAZON, RIVALES  # noqa: E402
@@ -49,12 +51,20 @@ assert [len(f) for f in HASTA] == [5] * 5, HASTA
 
 
 class Escena:
+    textos = CORAZON
+
     def __init__(self, k, n):
         self.k, self.n, self.quien = k, n, RIVALES[k]
         self.nombre = f"{self.quien.lower()}_{n}"
         self.otros, self.cuantos = [], 0
         self.visita = self.tuyo = False
-        self.guion, self.dichos = [], list(CORAZON[self.quien])
+        self.guion, self.dichos = [], list(self.textos[self.quien])
+
+    def numero(self):
+        return PRIMERA + 10 * self.k + self.n
+
+    def hasta(self):
+        return HASTA[self.k][self.n]
 
     def __call__(self, *lineas):
         self.guion += lineas
@@ -175,10 +185,10 @@ class Escena:
     def pasa_un_rato(self):
         self("UPDATE_GLOBAL_RGBA 0, 0, 0, 0, 8", "WAIT_RGBA_FINISHED", f"SET_WAIT_FRAMES {FUNDIDO}")
 
-    def y_vuelve(self):
+    def y_vuelve(self, luz=255):
         # A plena luz: son de día y bajo techo o con sol. (Con 254, la luz del mapa, se quedaría
-        # en negro: el fundido la cambia.)
-        self("UPDATE_GLOBAL_RGBA 255, 255, 255, 255, 8", "WAIT_RGBA_FINISHED", "SET_WAIT_FRAMES 15")
+        # en negro: el fundido la cambia.) De noche, 80, como en los fuegos del juego.
+        self(f"UPDATE_GLOBAL_RGBA {luz}, {luz}, {luz}, {luz}, 8", "WAIT_RGBA_FINISHED", "SET_WAIT_FRAMES 15")
 
     def funde(self):
         self("UPDATE_GLOBAL_RGBA 0, 0, 0, 0, 8", "WAIT_RGBA_FINISHED")
@@ -193,20 +203,23 @@ class Escena:
     def hecho(self):
         self("SET_SPECIAL_BIT 30, gCutsceneCompletionFlags")
 
-    def se_va(self, deprisa=2, adios=None, antes=0):
-        """De la granja, por donde ha venido. El adiós, como en las visitas: a unos pasos, volviéndose."""
-        lejos = 260 - antes
+    def se_va(self, deprisa=2, adios=None, hacia=O, lejos=260):
+        """De la granja, por donde ha venido. El adiós, como en las visitas: a unos pasos, volviéndose.
+        Si la escena era fuera y no te esperaba, acaba en negro."""
         if adios:
-            self.anda(64 // deprisa, O, deprisa)
-            self.mira(E)
+            self.anda(64 // deprisa, hacia, deprisa)
+            self.mira((hacia + 4) % 8)
             self.di(adios)
             lejos -= 64
-        self.anda(lejos // deprisa, O, deprisa)
-        self.fin()
+        self.anda(lejos // deprisa, hacia, deprisa)
+        if self.visita or hacia == O:
+            self.fin()
+        else:
+            self.funde()
 
     def texto(self):
         guion = [l if l.startswith(".") else "    " + l for l in self.guion + [""] + self.otros]
-        return "\n".join([f"; ----- {self.quien}, {self.n} (gCutsceneIndex {PRIMERA + 10 * self.k + self.n}) -----", f".{self.nombre}:",
+        return "\n".join([f"; ----- {self.quien}, {self.n} (gCutsceneIndex {self.numero()}) -----", f".{self.nombre}:",
                           *([] if self.visita else ["    SET_SPECIAL_BIT 15, gCutsceneCompletionFlags"]), f"    SPAWN_EXECUTOR 1, .{self.nombre}_guion",
                           *("    " + l for l in (["DEACTIVATE_SELF"] if self.visita else self.empieza)), "",
                           f".{self.nombre}_guion:", *guion]).rstrip() + "\n\n"
@@ -216,7 +229,6 @@ class Escena:
 def llega(e, deprisa=2, manos_libres=False):
     """manos_libres: te va a dar algo; si llevas algo, no te hace caso hasta que lo sueltes."""
     e.visita = True
-    n = e.nombre
     e.el(-590, 152, E)
     e.anda(68 // deprisa, E, deprisa)
     e("PAUSE_ENTITIES", "SET_MESSAGE_BOX_ASSETS 0, 1, 0, 0", "SET_MESSAGE_BOX_VIEW_POSITION 0, 0, -64, 352",
@@ -224,14 +236,21 @@ def llega(e, deprisa=2, manos_libres=False):
       "SET_MESSAGE_BOX_ASSETS 0, 0, 0, 0", "SET_MESSAGE_BOX_VIEW_POSITION 0, 24, -64, 352", "TOGGLE_PAUSE_ENTITIES")
     e.anda(180 // deprisa, E, deprisa)  # hasta -342, delante de la puerta
     e.mira(N)
+    aguarda(e, O, manos_libres)
+    e("SET_MAP_ROTATION 0, 255, 7", "WAIT_MAP_LOAD 0", "SET_U8_VALUE 0, gCameraRotationOffset")
+
+
+def aguarda(e, hacia, manos_libres=False):
+    """Ahí quieto hasta que le hablas o se le hace tarde."""
+    n = e.nombre
     e(f".{n}_atento:", f"SET_CALLBACK_ROUTINE 0, 32768, .{n}_le_hablas",
-      f".{n}_espera:", "SET_WAIT_FRAMES 1", f"BRANCH_U8_VAR_WITHIN_RANGE {HASTA[e.k][e.n] + 1}, 23, gHour, .{n}_se_marcha", f"EXECUTE_SUBROUTINE .{n}_espera",
+      f".{n}_espera:", "SET_WAIT_FRAMES 1", f"BRANCH_U8_VAR_WITHIN_RANGE {e.hasta() + 1}, 23, gHour, .{n}_se_marcha", f"EXECUTE_SUBROUTINE .{n}_espera",
       f".{n}_se_marcha:", f"SET_CALLBACK_ROUTINE 65535, 32768, .{n}_le_hablas")
-    e.anda(130, O)
+    e.anda(130, hacia)
     e("SET_SPECIAL_BIT 0, gCutsceneCompletionFlags", "DEACTIVATE_SELF", f".{n}_le_hablas:")
     if manos_libres:
         e(f"BRANCH_U8_VAR_WITHIN_RANGE 0, 254, gItemBeingHeld, .{n}_atento")
-    e("FLIP_ENTITY_DIRECTION 0", "PAUSE_ENTITY 0", "SET_MAP_ROTATION 0, 255, 7", "WAIT_MAP_LOAD 0", "SET_U8_VALUE 0, gCameraRotationOffset")
+    e("FLIP_ENTITY_DIRECTION 0", "PAUSE_ENTITY 0")
 
 
 def regalo(k, que, como):
@@ -363,10 +382,11 @@ def noche(k, tu, el, mirando, frases, antes=None, final=None):
     return e
 
 
-def declara(k, medio, deprisa=2, adios=2):
-    """Te lo dice y te pregunta; los dos finales son definitivos, como en las de ellas."""
+def declara(k, medio, empieza, adios=2, hacia=O, lejos=260):
+    """Te lo dice y te pregunta; los dos finales son definitivos, como en las de ellas.
+    empieza: cómo os encontráis; hacia, por dónde se va."""
     e = Escena(k, 4)
-    llega(e, deprisa, manos_libres=k == 0)
+    empieza(e)
     medio(e)
     e.hecho()
 
@@ -374,13 +394,13 @@ def declara(k, medio, deprisa=2, adios=2):
         e.bocadillo(CORAZON_ROJO, tuyo=True)
         e.amistad(10)
         e.di("declara_si")
-        e.se_va(adios, "declara_adios")
+        e.se_va(adios, "declara_adios", hacia, lejos)
 
     def a_otro():
         e.espera(20)
         e.di("declara_no")
         e.bocadillo(GOTA)
-        e.se_va()
+        e.se_va(2, None, hacia, lejos)
     e.pregunta(tambien, a_otro)
     return e
 
@@ -445,14 +465,21 @@ def gray_confianza():
     return e
 
 
+def gray_en_el_rancho(e):
+    """Entras por el camino y se te acerca, como Ann (ranchCutscenes, 661)."""
+    e.jugador(168, -440, S, "SET_WAIT_FRAMES 20", "ENTITY_WALK 40, DIRECTION_S, 2")  # hasta (168, -360)
+    e.el(168, -112, N)
+    e.anda(104, N)  # hasta (168, -320)
+    e.mira(N)
+    e.espera(20)
+
+
 def gray_declara(e):
     e.di("declara_nada")
-    e.mira(O)
-    e.anda(16, O)
+    e.anda(20, S)
     e.espera(40)
-    e.mira(E)
-    e.anda(16, E)
-    e.te_mira()
+    e.anda(20, N)
+    e.mira(N)
     e.di("declara_mentira")
     e.espera(30)
     e.di("declara_dice")
@@ -518,9 +545,20 @@ def jeff_confianza():
     return e
 
 
+def jeff_tras_de_ti(e):
+    """Sales de la panadería y sale él detrás, como Maria (village2Cutscenes, 517)."""
+    e.jugador(224, 240, S, "SET_WAIT_FRAMES 20", "ENTITY_WALK 40, DIRECTION_S, 2")  # hasta (224, 320)
+    e.espera(64)
+    e.el(224, 216, S)
+    e.anda(28, S)  # hasta (224, 272)
+    e.mira(S)
+    e.bocadillo(SORPRESA, tuyo=True, cuanto=30)
+    e.tu_miras(N)
+
+
 def jeff_declara(e):
     e.di("declara_hola")
-    e.mira(S)
+    e.mira(O)
     e.espera(50)
     e.te_mira()
     e.di("declara_dice", "declara_mas")
@@ -585,6 +623,12 @@ def cliff_confianza():
     return e
 
 
+def cliff_en_el_monte(e):
+    e.visita = True
+    e.el(0, 0, S)
+    aguarda(e, N)
+
+
 def cliff_declara(e):
     e.di("declara_sur")
     e.espera(30)
@@ -647,10 +691,17 @@ def kai_confianza():
     return e
 
 
+def kai_en_el_vinedo(e):
+    """Como Karen en la playa: te espera a la entrada."""
+    e.visita = True
+    e.el(320, 28, S)  # al irse hacia el norte no llega al escalón de z = -120
+    aguarda(e, N)
+
+
 def kai_declara(e):
+    e.di("declara_espera")
     e.bocadillo(SUDOR)
-    e.di("declara_corre")
-    e.mira(S)
+    e.mira(O)
     e.espera(40)
     e.te_mira()
     e.di("declara_valor")
@@ -660,15 +711,15 @@ def kai_declara(e):
 
 
 ESCENAS = [
-    regalo(0, SOPA, "EATING"), harris_propio(), harris_confianza(), salida(0), declara(0, harris_declara, adios=4),
+    regalo(0, SOPA, "EATING"), harris_propio(), harris_confianza(), salida(0), declara(0, harris_declara, lambda e: llega(e, manos_libres=True), adios=4),
     noche(0, (-128, 112), (-88, 112), S, [("salida_vista", None), ("salida_luces", None), ("salida_piernas", "te mira"), ("salida_apuro", "aparta"), ("salida_adios", "calla")]),
-    regalo(1, TORTILLA, "EATING"), gray_propio(), gray_confianza(), salida(1), declara(1, gray_declara),
+    regalo(1, TORTILLA, "EATING"), gray_propio(), gray_confianza(), salida(1), declara(1, gray_declara, gray_en_el_rancho, hacia=S, lejos=160),
     noche(1, (248, -150), (208, -150), S, [("salida_flores", None), ("salida_callado", "calla"), ("salida_adios", "te mira")]),
-    regalo(2, TARTA, "EATING"), jeff_propio(), jeff_confianza(), salida(2), declara(2, jeff_declara, adios=4),
+    regalo(2, TARTA, "EATING"), jeff_propio(), jeff_confianza(), salida(2), declara(2, jeff_declara, jeff_tras_de_ti, adios=4, hacia=N, lejos=64),
     noche(2, (-96, -32), (-136, -32), E, [("salida_bar", None), ("salida_puerta", "te mira"), ("salida_noche", "calla")]),
-    regalo(3, TE, "DRINKING"), cliff_propio(), cliff_confianza(), salida(3), declara(3, cliff_declara),
+    regalo(3, TE, "DRINKING"), cliff_propio(), cliff_confianza(), salida(3), declara(3, cliff_declara, cliff_en_el_monte, hacia=N),
     noche(3, (-368, 288), (-328, 288), O, [("salida_sitios", None), ("salida_estrellas", "calla"), ("salida_compania", "te mira"), ("salida_adios", "calla")]),
-    regalo(4, NARANJA, "EATING"), kai_propio(), kai_confianza(), salida(4), declara(4, kai_declara, deprisa=4, adios=4),
+    regalo(4, NARANJA, "EATING"), kai_propio(), kai_confianza(), salida(4), declara(4, kai_declara, kai_en_el_vinedo, adios=4, hacia=N, lejos=112),
     noche(4, (-240, -32), (-240, -72), E, [("salida_mar", None), ("salida_casa", None), ("salida_ensenar", "te mira"), ("salida_adios", "calla")]),
 ]
 
@@ -705,12 +756,16 @@ COMUN = """    SET_SPECIAL_BIT 0, gCutsceneCompletionFlags
 """
 
 
-def main():
+SIMBOLOS = ("gCutsceneIndex", "gCutsceneCompletionFlags", "gHappiness", "npcAffection", "gHour", "gItemBeingHeld", "gCameraRotationOffset")
+
+
+def escribe(escenas, cuantas, todos, comun, segmentos=()):
+    """El banco y sus símbolos. segmentos: lo que lee de la ROM, con su sitio de datos/simbolos_*.txt."""
     decomp, salida_, simbolos = sys.argv[1:4]
-    assert sorted((e.k, e.n) for e in ESCENAS) == [(k, n) for k in range(5) for n in range(6)]
-    reparto = "".join(f"    BRANCH_U16_VAR_WITHIN_RANGE {PRIMERA + 10 * e.k + e.n}, {PRIMERA + 10 * e.k + e.n}, gCutsceneIndex, .{e.nombre}\n" for e in ESCENAS)
-    texto = CABECERA + reparto + COMUN + "".join(e.texto() for e in ESCENAS)
-    for quien, dichos in CORAZON.items():  # que no sobre ninguna frase
+    assert sorted((e.k, e.n) for e in escenas) == [(k, n) for k in range(5) for n in range(cuantas)]
+    reparto = "".join(f"    BRANCH_U16_VAR_WITHIN_RANGE {e.numero()}, {e.numero()}, gCutsceneIndex, .{e.nombre}\n" for e in escenas)
+    texto = CABECERA.replace("eventos_corazon", Path(sys.argv[0]).stem) + reparto + comun + "".join(e.texto() for e in escenas)
+    for quien, dichos in todos.items():  # que no sobre ninguna frase
         usados = {int(n) for n in re.findall(rf"{quien.upper()}_TEXT_INDEX, (\d+)$", texto, re.M)}
         sobran = [t for i, t in enumerate(dichos) if i not in usados]
         assert not sobran, (quien, sobran)
@@ -718,8 +773,12 @@ def main():
     todas = "".join(open(f"{decomp}/config/us/{f}", encoding="utf-8").read() for f in ("symbol_addrs.txt", "common_bss.ld"))
     with open(simbolos, "w", encoding="utf-8", newline="\n") as f:
         f.write("# Símbolos de la decomp (config/us/symbol_addrs.txt y common_bss.ld)\n")
-        for s in ("gCutsceneIndex", "gCutsceneCompletionFlags", "gHappiness", "npcAffection", "gHour", "gItemBeingHeld", "gCameraRotationOffset"):
+        for s in SIMBOLOS:
             f.write(f"{s} = {int(re.search(rf'^{s}\s*=\s*(0x[0-9A-Fa-f]+);', todas, re.M)[1], 16):#010x}\n")
+        otros = "".join(open(f"datos/simbolos_{b}.txt", encoding="utf-8").read() for b in ("village1", "house"))
+        for s in segmentos:
+            f.write(re.search(rf"^{s} = \w+", otros, re.M)[0] + "\n")
 
 
-main()
+if __name__ == "__main__":
+    escribe(ESCENAS, 6, CORAZON, COMUN)
