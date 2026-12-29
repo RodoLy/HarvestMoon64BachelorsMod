@@ -639,6 +639,8 @@ CORAZON = {
         "declara_hola": H("<1>Good morning.|There's a letter|for you today. // <3>...It doesn't|have an address.|I brought it // myself.", "Harris 13 y mercado 21"),
         "declara_dice": H("<3>I gave it a lot|of thought... // I like you,|[PLAYER_NAME].", "Harris 53"),
         "declara_mas": H("<2>At first I was|happy just to|see you. // But I'm greedy.|I want to talk|with you more // and more...", "Harris 51"),
+        "declara_si": H("<3>Oh...really!? // <2>I'm so happy... // If some day you|give me a blue|feather... // I'll take better|care of it than|of any letter.", "Elli ahí (pueblo 60), con su trabajo"),
+        "declara_no": H("<3>I...I see. // <1>Thank you for|telling me. // I'll bring your|mail tomorrow,|like always.", "Harris 38 y 78"),
         "declara_adios": H("<3>I, I'll be going|back to work!", "mercado 36"),
     },
     "Gray": {
@@ -669,6 +671,8 @@ CORAZON = {
         "declara_nada": juego("gray", 12),
         "declara_mentira": G("<1>......No. That's|a lie.", "nuestra, sobre Gray 12"),
         "declara_dice": G("<3>......I like|you. // <1>As much as the|animals.", "nuestra, con lo que más quiere"),
+        "declara_si": G("<3>.......... // <1>Is that so. // Then bring me a|blue feather. // ...Some day.|When you want.", "Karen ahí (playa 37), a su manera"),
+        "declara_no": juego("farmVisits", 509),
         "declara_adios": G("<1>That's all. // ...Hurry up and|get back to|work.", "Gray 39"),
     },
     "Jeff": {
@@ -698,6 +702,8 @@ CORAZON = {
         "declara_hola": J("<2>[PLAYER_NAME]...|What can I say?|I'm not good at // this kind of|thing.", "Jeff 47 y mercado 38"),
         "declara_dice": J("<3>I suddenly|realized... // <1>I like you,|[PLAYER_NAME].", "Jeff 46"),
         "declara_mas": J("<1>I would have|regretted not|telling you.", "Jeff 65"),
+        "declara_si": J("<3>Really!? With|me? // <1>Then I'll wait|for your blue|feather. // <2>...Not too long,|I hope.", "Elli ahí (pueblo 60)"),
+        "declara_no": J("<2>Is that so? // <1>What can I say?|Please come for|tea anyway.", "Jeff 51, 47 y 36"),
         "declara_adios": J("<3>Oh, my goodness.|I left the|bakery open!", "Jeff 85"),
     },
     "Cliff": {
@@ -728,6 +734,8 @@ CORAZON = {
         "declara_sur": C("<2>This morning I|was heading|south. // I walked as far|as the road. // <1>...Then I came|back.", "Cliff 30"),
         "declara_palabras": C("<2>I don't trust|words, so I'll|only say this // once.", "Cliff 13"),
         "declara_dice": C("<3>I like you.", "nuestra"),
+        "declara_si": C("<3>......Really? // <1>If so, prove it.|With a blue|feather. // And not one of|Cain's.", "Ann ahí (rancho 54 y 55), con Cain"),
+        "declara_no": C("<2>...Sorry. I kind|of figured that. // <1>But we can stay|friends, right?", "Ann ahí (rancho 52 y 53)"),
         "declara_adios": C("<1>Ha, ha. Don't|make that face.|See you again.", "Cliff 28 y 43"),
     },
     "Kai": {
@@ -760,6 +768,8 @@ CORAZON = {
         "declara_valor": K("<2>I haven't had|the guts to say|this. It's // shameful!", "Kai 29 y 30"),
         "declara_dice": K("<3>I like you,|[PLAYER_NAME]!!", "nuestra, a gritos"),
         "declara_mas": K("<1>I said it! // <2>...Do you think|the whole|village heard?", "nuestra"),
+        "declara_si": K("<3>Really!? Do you|promise!? // <1>Then I'll wait|for a blue|feather! // I'll work twice|as hard until|then!", "Popuri ahí (monte 194) y farmVisits 625"),
+        "declara_no": K("<2>Oh......I see. // <1>But I'm glad I|said it! // Let's both do|our best!", "Kai 71"),
         "declara_adios": juego("farmVisits", 633),
     },
 }
@@ -773,6 +783,16 @@ CORAZON_CONFIANZA = [
     K("<2>What should I|do? If it's no|good, he'll // shout at me...", "Kai 28"),
 ]
 CORAZON_MENU = [("mod", t, "las respuestas") for t in ("No\nIs it for me?", "I’ll stay\nI’ll go home", "OK\nI’m busy", "Who are they?\nHere you are", "Tell him\nLet me try it")]
+# Al declararse: lo que preguntan ellas y sus mismas respuestas.
+CORAZON_DECLARA = [
+    H("<3>Uhmmm...... // I want to know|about your|feelings.", "Elli ahí (pueblo 58)"),
+    G("<1>...... // What about you?", "nuestra"),
+    J("<2>Umm...do you|like me?", "Karen ahí (playa 35)"),
+    C("<1>...Does saying|that muddle|things?", "Ann ahí (rancho 50)"),
+    K("<2>Do you like me,|[PLAYER_NAME]!?", "Karen ahí (playa 35)"),
+]
+CORAZON_DECLARA_MENU = [("mod", t, o) for t, o in (("I like you.\nSomeone else.", "pueblo 59"), ("I like you.\nSomeone else.", "pueblo 59"), ("Yes.\nNo.", "playa 36"),
+                                                  ("Muddled\nReally happy", "rancho 51"), ("Yes.\nNo.", "playa 36"))]
 CORAZON_SALIDA = [
     H("<1>Good evening. My|work is done for|today. // <3>Uhmm...there's a|place I want to|show you. // Do you have the|time?", "Harris 56 y 64"),
     juego("farmVisits", 506),
@@ -902,6 +922,7 @@ def main():
 
     grupos += [(f"txt_corazon_{r.lower()}", list(CORAZON[r].values()), FILAS) for r in RIVALES]
     grupos += [("txt_corazon_confianza", CORAZON_CONFIANZA, FILAS), ("txt_corazon_menu", CORAZON_MENU, 2), ("txt_corazon_salida", CORAZON_SALIDA, FILAS),
+               ("txt_corazon_declara", CORAZON_DECLARA, FILAS), ("txt_corazon_declara_menu", CORAZON_DECLARA_MENU, 2),
                ("txt_corazon_enfermo", CORAZON_ENFERMO, FILAS), ("txt_corazon_enfermo_adios", CORAZON_ENFERMO_ADIOS, FILAS)]
 
     errores, hoja = [], []

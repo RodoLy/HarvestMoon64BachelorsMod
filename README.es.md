@@ -4,7 +4,7 @@
 
 Un mod para **Harvest Moon 64: Recompiled** con el que puedes casarte con los rivales de las chicas: **Harris, Gray, Jeff, Cliff o Kai**. Puedes jugar con el chico, o con la granjera si tienes mi otro mod, [Farm Girl (Back to Nature)](https://github.com/RodoLy/HarvestMoon64FarmGirlMod). Cada uno funciona solo, y también juntos.
 
-Versión 0.6.0 · por RodoLy
+Versión 0.6.1 · por RodoLy
 
 > [!NOTE]
 > **Este mod se hizo con ayuda de IA.** Yo lo dirigí y supervisé cada paso: qué hacer, cómo debía hablar cada personaje, probarlo en mi propia PC y decidir qué se queda. Si no te gusta que se haya hecho con ayuda de IA, no pasa nada: simplemente no lo uses.
@@ -12,7 +12,7 @@ Versión 0.6.0 · por RodoLy
 ## Qué hace
 
 - **Noviazgo:** habla con un rival para ver su corazón de amistad. Con 201 (el corazón rosa), Rick vende la pluma azul. Dásela y la boda es el domingo.
-- **Sucesos de corazón:** cinco escenas con cada chico mientras no estás casado ni prometido, en orden según sube su amistad: un regalo en tu granja, su sitio favorito, algo que no cuenta a nadie, una salida de noche y lo que siente. Si caes enfermo y te aprecia más que ninguna chica, viene a cuidarte.
+- **Sucesos de corazón:** cinco escenas con cada chico mientras no estás casado ni prometido, en orden según sube su amistad: un regalo en tu granja, su sitio favorito, algo que no cuenta a nadie, una salida de noche y lo que siente. A tu granja viene como las visitas del original: espera delante de tu casa hasta que le hablas. Cuando te dice que le gustas, puedes contestarle que sí o que no. Si caes enfermo y te aprecia más que ninguna chica, viene a cuidarte.
 - **Tiempo para pedírselo:** un rival solo se casa con su chica con 255 de amistad, el máximo. En el juego original es con 200, y puedes volver a eso en las opciones. Tu prometido o tu marido no se casa nunca con ella.
 - **Vida de casados:** está en casa desde la tarde hasta la mañana, en sus días libres y en las fiestas, duerme en tu cama y dice cosas nuevas cada día. Hace la cena en tu cumpleaños, en el aniversario y en el cumpleaños del bebé.
 - **Fiestas:** las noches de pareja son con él, y puedes pedirle bailar a cualquiera de los cinco en la Fiesta de las Flores y en la de la Cosecha. Si Claire es la Diosa de las Flores, también puede elegir a uno de ellos.

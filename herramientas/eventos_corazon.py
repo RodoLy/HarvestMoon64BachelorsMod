@@ -6,7 +6,7 @@ los chicos, cinco por cada uno, en orden (pretendientes.c dice cuándo y dónde)
   1 propio      lo suyo: la biblioteca, tu perro, el té, Cain, las viñas
   2 confianza   algo que no cuenta a nadie; le contestas tú
   3 salida      por la tarde te invita a salir; si dices que sí, sigue la 5
-  4 declara     te lo dice
+  4 declara     te lo dice, y le contestas
   5 llegada     la salida, de noche; con ella acaba el día
 La escena es gCutsceneIndex = 540 + 10 * (0 Harris ... 4 Kai) + el número: el juego no
 usa del 532 al 599 y al leerlas carga el banco del pueblo, que se cambia por este.
@@ -14,7 +14,11 @@ usa del 532 al 599 y al leerlas carga el banco del pueblo, que se cambia por est
 Quién mueve qué: el ejecutor 0 es el jugador; el 1, él, que lleva el guion; el 2, lo
 que se dan; el 3 y el 4, los bocadillos (!, ♥...) de él y del jugador; el 5, el animal.
 El guion va seguido, sin rutinas que vuelvan: cada ejecutor solo recuerda una vuelta.
-Al decir que sí en la salida se enciende el bit 30 (CUTSCENE_COMPLETION_CONDITIONAL_OUTCOME).
+Las tres de la granja que no son la de tu perro son visitas como las del juego
+(farmVisits.cutscene): saluda de lejos, espera delante de casa y tú sigues suelto; la
+escena empieza cuando le hablas y, si no vas, se marcha a su hora. El bit 30
+(CUTSCENE_COMPLETION_CONDITIONAL_OUTCOME) dice que se ha hecho: has hablado con él y, en
+la salida, le has dicho que sí.
 
 Uso (desde la raíz del repositorio):
   python3 -B herramientas/eventos_corazon.py <decomp> <salida.cutscene> <simbolos.txt>
@@ -33,7 +37,15 @@ TARTA, NARANJA, TORTILLA, SOPA, TE, CARTA, VINO = 6, 28, 60, 62, 109, 143, 10
 # Bocadillos, por lo que se ve dibujado (los nombres de expressionBubbles.h van cambiados).
 SORPRESA, CORAZON_ROJO, SUDOR, GOTA = 1, 3, 5, 7
 P = "PLAYER_ANIMATION_"
+ANIMACIONES = "SET_ENTITY_ANIMATIONS 0, " + ", ".join(P + a for a in ("STANDING_DIRECTIONAL", "WALKING_DIRECTIONAL", "RUNNING_DIRECTIONAL",
+                                                                      "HOLDING_DIRECTIONAL", "HOLDING_WALKING_DIRECTIONAL", "HOLDING_RUNNING_DIRECTIONAL"))
 FUNDIDO = 40
+# Cómo saludan de lejos: lo que dicen en las visitas del juego.
+SALUDO = [20, 510, 620, 620, 147]
+# Hasta qué hora esperan: la de «eventos», en corazon.h.
+HASTA = [[int(h) for h in re.findall(r"\{ \w+, \d+, \d+, (\d+),", fila)]
+         for fila in re.findall(r"^    \{ (\{ .*?\}) \},$", open("mod/src/corazon.h", encoding="utf-8").read(), re.M | re.S)]
+assert [len(f) for f in HASTA] == [5] * 5, HASTA
 
 
 class Escena:
@@ -41,6 +53,7 @@ class Escena:
         self.k, self.n, self.quien = k, n, RIVALES[k]
         self.nombre = f"{self.quien.lower()}_{n}"
         self.otros, self.cuantos = [], 0
+        self.visita = self.tuyo = False
         self.guion, self.dichos = [], list(CORAZON[self.quien])
 
     def __call__(self, *lineas):
@@ -56,9 +69,8 @@ class Escena:
 
     # --- Quién hay y dónde ---
     def jugador(self, x, z, mira, *anda):
-        self.empieza = [f"SETUP_ENTITY 0, ENTITY_ASSET_PLAYER, 1",
-                        f"SET_ENTITY_ANIMATIONS 0, " + ", ".join(P + a for a in ("STANDING_DIRECTIONAL", "WALKING_DIRECTIONAL", "RUNNING_DIRECTIONAL",
-                                                                                "HOLDING_DIRECTIONAL", "HOLDING_WALKING_DIRECTIONAL", "HOLDING_RUNNING_DIRECTIONAL")),
+        self.tuyo = True
+        self.empieza = ["SETUP_ENTITY 0, ENTITY_ASSET_PLAYER, 1", ANIMACIONES,
                         "SET_BEHAVIOR_FLAGS CUTSCENE_ASSET_BEHAVIOR_TRACK_ENTITY",
                         f"SET_COORDINATES {x}, 0, {z}", f"SET_ASSET_ROTATION {mira}", *anda, "EXECUTE_SUBROUTINE .quieto"]
 
@@ -126,20 +138,32 @@ class Escena:
     def tu(self, *lineas):
         self("SET_OTHER_EXECUTOR_PTR 0, " + self.rama(lineas))
 
+    def te_coge(self):
+        """En las visitas vas suelto y solo se te para: para darte algo hay que llevarte."""
+        self.tuyo = True
+        self("SPAWN_EXECUTOR 0, " + self.rama(["SETUP_ENTITY 0, ENTITY_ASSET_PLAYER, 1", ANIMACIONES, "SET_BEHAVIOR_FLAGS CUTSCENE_ASSET_BEHAVIOR_TRACK_ENTITY", "TOGGLE_PAUSE_ENTITY 0"]))
+        self.espera(2)
+
+    def te_mira(self):
+        """Se vuelve hacia ti, estés donde estés."""
+        self("SET_ENTITY_DIRECTIONAL_ANIMATION 0", "FLIP_ENTITY_DIRECTION 0")
+
     def tu_miras(self, a):
         self.tu(f"SET_ENTITY_DIRECTIONAL_ANIMATION {P}STANDING_DIRECTIONAL", f"SET_ASSET_ROTATION {a}")
 
     def comes(self, como="EATING"):
         """Lo que tienes en las manos, como en las visitas del juego: de cara, y se acaba."""
         self("SET_OTHER_EXECUTOR_PTR 2, " + self.rama(["SET_ENTITY_TRACKING_TARGET 0, 0, 32, 16, 255", "SET_WAIT_FRAMES 10", "DEACTIVATE_SELF"]))
-        self.tu(f"SET_ENTITY_ANIMATION {P}{como}", "WAIT_ENTITY_ANIMATION", f"SET_ENTITY_DIRECTIONAL_ANIMATION {P}STANDING_DIRECTIONAL")
+        self.tu("SET_ASSET_ROTATION 0", f"SET_ENTITY_ANIMATION {P}{como}", "WAIT_ENTITY_ANIMATION", f"SET_ENTITY_DIRECTIONAL_ANIMATION {P}STANDING_DIRECTIONAL",
+                "FLIP_ENTITY_DIRECTION 30")
         self.espera(120)
 
     # --- Contestar, el tiempo y el final ---
     def pregunta(self, si, no):
         """La abre el juego; el mod pone lo que pregunta y las respuestas."""
         a, b = f".{self.nombre}_si", f".{self.nombre}_no"
-        self("INIT_DIALOGUE_SESSION 0, DIALOGUE_FARM_VISITS, 14", "WAIT_FOR_DIALOGUE_INPUT 0", f"BRANCH_ON_DIALOGUE 0, 0, {a}", f"BRANCH_ON_DIALOGUE 0, 1, {b}")
+        orden = (b, a) if (self.n, self.k) == (4, 3) else (a, b)  # «Muddled / Really happy»: el sí va debajo
+        self("INIT_DIALOGUE_SESSION 0, DIALOGUE_FARM_VISITS, 14", "WAIT_FOR_DIALOGUE_INPUT 0", *(f"BRANCH_ON_DIALOGUE 0, {i}, {et}" for i, et in enumerate(orden)))
         self(f"{a}:")
         si()
         self(f"{b}:")
@@ -162,40 +186,65 @@ class Escena:
 
     def fin(self):
         """En la granja sigues jugando donde estás."""
-        self("SET_OTHER_EXECUTOR_PTR 0, .suelta_al_jugador", "SET_WAIT_FRAMES 2", "SET_SPECIAL_BIT 0, gCutsceneCompletionFlags", "DEACTIVATE_SELF", "")
+        if self.tuyo:
+            self("SET_OTHER_EXECUTOR_PTR 0, .suelta_al_jugador", "SET_WAIT_FRAMES 2")
+        self("TOGGLE_PAUSE_ENTITIES", "SET_SPECIAL_BIT 0, gCutsceneCompletionFlags", "DEACTIVATE_SELF", "")
 
-    def se_va(self, deprisa=2):
-        """De la granja, por donde ha venido."""
-        self.anda(200 // deprisa, O, deprisa)
+    def hecho(self):
+        self("SET_SPECIAL_BIT 30, gCutsceneCompletionFlags")
+
+    def se_va(self, deprisa=2, adios=None, antes=0):
+        """De la granja, por donde ha venido. El adiós, como en las visitas: a unos pasos, volviéndose."""
+        lejos = 260 - antes
+        if adios:
+            self.anda(64 // deprisa, O, deprisa)
+            self.mira(E)
+            self.di(adios)
+            lejos -= 64
+        self.anda(lejos // deprisa, O, deprisa)
         self.fin()
 
     def texto(self):
         guion = [l if l.startswith(".") else "    " + l for l in self.guion + [""] + self.otros]
         return "\n".join([f"; ----- {self.quien}, {self.n} (gCutsceneIndex {PRIMERA + 10 * self.k + self.n}) -----", f".{self.nombre}:",
-                          "    SET_SPECIAL_BIT 15, gCutsceneCompletionFlags", f"    SPAWN_EXECUTOR 1, .{self.nombre}_guion", *("    " + l for l in self.empieza), "",
+                          *([] if self.visita else ["    SET_SPECIAL_BIT 15, gCutsceneCompletionFlags"]), f"    SPAWN_EXECUTOR 1, .{self.nombre}_guion",
+                          *("    " + l for l in (["DEACTIVATE_SELF"] if self.visita else self.empieza)), "",
                           f".{self.nombre}_guion:", *guion]).rstrip() + "\n\n"
 
 
-# --- En la granja: tú en el camino y él llega por el oeste, como todas las visitas ------
-def llega(e, deprisa=2):
-    e.jugador(-352, 112, O)
-    e.el(-590, 128, E)
-    e.espera(40)
-    e.anda(200 // deprisa, E, deprisa)  # hasta -390
-    e.mira(E)
-    e.espera(10)
+# --- En la granja: llega por el oeste y te espera delante de casa, como en las visitas ---
+def llega(e, deprisa=2, manos_libres=False):
+    """manos_libres: te va a dar algo; si llevas algo, no te hace caso hasta que lo sueltes."""
+    e.visita = True
+    n = e.nombre
+    e.el(-590, 152, E)
+    e.anda(68 // deprisa, E, deprisa)
+    e("PAUSE_ENTITIES", "SET_MESSAGE_BOX_ASSETS 0, 1, 0, 0", "SET_MESSAGE_BOX_VIEW_POSITION 0, 0, -64, 352",
+      f"INIT_MESSAGE_BOX_TYPE1 0, FARM_VISITS_TEXT_INDEX, {SALUDO[e.k]}", "WAIT_MESSAGE_BOX_CLOSED 0", "RESET_MESSAGE_BOX_AVATAR 0",
+      "SET_MESSAGE_BOX_ASSETS 0, 0, 0, 0", "SET_MESSAGE_BOX_VIEW_POSITION 0, 24, -64, 352", "TOGGLE_PAUSE_ENTITIES")
+    e.anda(180 // deprisa, E, deprisa)  # hasta -342, delante de la puerta
+    e.mira(N)
+    e(f".{n}_atento:", f"SET_CALLBACK_ROUTINE 0, 32768, .{n}_le_hablas",
+      f".{n}_espera:", "SET_WAIT_FRAMES 1", f"BRANCH_U8_VAR_WITHIN_RANGE {HASTA[e.k][e.n] + 1}, 23, gHour, .{n}_se_marcha", f"EXECUTE_SUBROUTINE .{n}_espera",
+      f".{n}_se_marcha:", f"SET_CALLBACK_ROUTINE 65535, 32768, .{n}_le_hablas")
+    e.anda(130, O)
+    e("SET_SPECIAL_BIT 0, gCutsceneCompletionFlags", "DEACTIVATE_SELF", f".{n}_le_hablas:")
+    if manos_libres:
+        e(f"BRANCH_U8_VAR_WITHIN_RANGE 0, 254, gItemBeingHeld, .{n}_atento")
+    e("FLIP_ENTITY_DIRECTION 0", "PAUSE_ENTITY 0", "SET_MAP_ROTATION 0, 255, 7", "WAIT_MAP_LOAD 0", "SET_U8_VALUE 0, gCameraRotationOffset")
 
 
 def regalo(k, que, como):
     e = Escena(k, 0)
-    llega(e)
+    llega(e, manos_libres=True)
     e.di("regalo_hola", "regalo_da")
+    e.te_coge()
     e.da(que)
     e.comes(como)
     e.di("regalo_come")
     e.amistad(5)
-    e.di("regalo_adios")
-    e.se_va()
+    e.hecho()
+    e.se_va(adios="regalo_adios")
     return e
 
 
@@ -206,7 +255,7 @@ def salida(k):
     def si():
         e.amistad(5)
         e.di("salida_si")
-        e("SET_SPECIAL_BIT 30, gCutsceneCompletionFlags")
+        e.hecho()
         e.funde()
 
     def no():
@@ -314,25 +363,36 @@ def noche(k, tu, el, mirando, frases, antes=None, final=None):
     return e
 
 
-def declara(k, medio, deprisa=2, adios=2, espera=30):
+def declara(k, medio, deprisa=2, adios=2):
+    """Te lo dice y te pregunta; los dos finales son definitivos, como en las de ellas."""
     e = Escena(k, 4)
-    llega(e, deprisa)
+    llega(e, deprisa, manos_libres=k == 0)
     medio(e)
-    e.amistad(10)
-    e.se_va(adios)
+    e.hecho()
+
+    def tambien():
+        e.bocadillo(CORAZON_ROJO, tuyo=True)
+        e.amistad(10)
+        e.di("declara_si")
+        e.se_va(adios, "declara_adios")
+
+    def a_otro():
+        e.espera(20)
+        e.di("declara_no")
+        e.bocadillo(GOTA)
+        e.se_va()
+    e.pregunta(tambien, a_otro)
     return e
 
 
 def harris_declara(e):
     e.di("declara_hola")
+    e.te_coge()
     e.da(CARTA)
-    e.di("declara_dice")
-    e.bocadillo(CORAZON_ROJO, tuyo=True)
-    e.di("declara_mas")
+    e.di("declara_dice", "declara_mas")
     e.bocadillo(GOTA)
     e.quita()
-    e.tu_miras(O)
-    e.di("declara_adios")
+    e.tu(f"SET_ENTITY_DIRECTIONAL_ANIMATION {P}STANDING_DIRECTIONAL")
 
 
 # --- Gray -------------------------------------------------------------------------------
@@ -392,12 +452,10 @@ def gray_declara(e):
     e.espera(40)
     e.mira(E)
     e.anda(16, E)
-    e.mira(E)
+    e.te_mira()
     e.di("declara_mentira")
     e.espera(30)
     e.di("declara_dice")
-    e.bocadillo(CORAZON_ROJO, tuyo=True)
-    e.di("declara_adios")
 
 
 # --- Jeff -------------------------------------------------------------------------------
@@ -464,12 +522,8 @@ def jeff_declara(e):
     e.di("declara_hola")
     e.mira(S)
     e.espera(50)
-    e.mira(E)
-    e.di("declara_dice")
-    e.bocadillo(CORAZON_ROJO, tuyo=True)
-    e.di("declara_mas")
-    e.bocadillo(SORPRESA)
-    e.di("declara_adios")
+    e.te_mira()
+    e.di("declara_dice", "declara_mas")
 
 
 # --- Cliff ------------------------------------------------------------------------------
@@ -537,8 +591,6 @@ def cliff_declara(e):
     e.di("declara_palabras")
     e.espera(40)
     e.di("declara_dice")
-    e.bocadillo(CORAZON_ROJO, tuyo=True)
-    e.di("declara_adios")
 
 
 # --- Kai --------------------------------------------------------------------------------
@@ -600,14 +652,11 @@ def kai_declara(e):
     e.di("declara_corre")
     e.mira(S)
     e.espera(40)
-    e.mira(E)
+    e.te_mira()
     e.di("declara_valor")
     e.espera(20)
-    e.di("declara_dice")
-    e.bocadillo(CORAZON_ROJO, tuyo=True)
-    e.di("declara_mas")
+    e.di("declara_dice", "declara_mas")
     e.bocadillo(GOTA)
-    e.di("declara_adios")
 
 
 ESCENAS = [
@@ -666,10 +715,10 @@ def main():
         sobran = [t for i, t in enumerate(dichos) if i not in usados]
         assert not sobran, (quien, sobran)
     open(salida_, "w", encoding="utf-8", newline="\n").write(texto)
-    todas = open(f"{decomp}/config/us/symbol_addrs.txt", encoding="utf-8").read()
+    todas = "".join(open(f"{decomp}/config/us/{f}", encoding="utf-8").read() for f in ("symbol_addrs.txt", "common_bss.ld"))
     with open(simbolos, "w", encoding="utf-8", newline="\n") as f:
-        f.write("# Símbolos de la decomp (config/us/symbol_addrs.txt)\n")
-        for s in ("gCutsceneIndex", "gCutsceneCompletionFlags", "gHappiness", "npcAffection"):
+        f.write("# Símbolos de la decomp (config/us/symbol_addrs.txt y common_bss.ld)\n")
+        for s in ("gCutsceneIndex", "gCutsceneCompletionFlags", "gHappiness", "npcAffection", "gHour", "gItemBeingHeld", "gCameraRotationOffset"):
             f.write(f"{s} = {int(re.search(rf'^{s}\s*=\s*(0x[0-9A-Fa-f]+);', todas, re.M)[1], 16):#010x}\n")
 
 

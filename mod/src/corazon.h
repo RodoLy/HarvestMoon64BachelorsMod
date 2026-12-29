@@ -11,6 +11,10 @@
 // La salida son dos: la invitación en la granja y, si dices que sí, el sitio ya de
 // noche, donde acaba el día.
 //
+// El regalo, la invitación y la declaración son visitas como las del juego: saluda de
+// lejos, espera delante de casa y la escena empieza cuando le hablas. Si no vas, se
+// marcha a su hora («hasta») y volverá otro día.
+//
 // Además, si caes enfermo y él te aprecia más que ninguna chica, la visita que
 // hacen ellas (escena 3 de la casa) la hace él.
 
@@ -77,15 +81,22 @@ static int le_toca(int k, int n) {
     const Evento* e = &eventos[k][n];
 
     return gBaseMapIndex == e->mapa && npcAffection[RIVAL_0 + k] >= e->amistad && gHour >= e->desde && gHour <= e->hasta &&
-           (e->dias >> gDayOfWeek & 1) && (!e->conSol || gWeather == SUNNY) &&
+           (e->dias >> gDayOfWeek & 1) && (!e->conSol || gWeather == SUNNY) && gSpawnPointIndex != FARM_SPAWN_POINT_11 &&
            // Gray viene a ver a tu perro, y Kai no trabaja la tierra en invierno.
            (k != GRAY - RIVAL_0 || n != PROPIO || (dogInfo.flags & DOG_ACTIVE)) &&
            (k != KAI - RIVAL_0 || n != PROPIO || gSeason != WINTER);
 }
 
+static int es_visita(int n) {
+    return n == REGALO || n == SALIDA || n == DECLARA;
+}
+
 static void empezar_evento(u16 escena) {
     gCutsceneIndex = escena;
     loadCutscene(FALSE);
+    if (es_visita((escena - EVENTO_0) % 10)) { // sigues con lo tuyo, y la granja también
+        return;
+    }
     // Dentro de la granja siguen los animales, salvo si en la escena sale tu perro.
     gCutsceneFlags |= CUTSCENE_SUPPRESS_NPC_SETUP;
     if (gBaseMapIndex != FARM || escena == EVENTO(GRAY - RIVAL_0, PROPIO)) {
@@ -160,6 +171,9 @@ void pret_evento_acaba(void) {
     if (n == LLEGADA) { // «Today was a good day...», y a dormir, como en las citas con ellas
         setLifeEventBit(VISTO_0 + 8 * k + SALIDA);
         setMainLoopCallbackFunctionIndex(END_OF_FESTIVAL_DAY_1);
+        return;
+    }
+    if (es_visita(n) && !diceQueSi) { // se ha ido sin que le hables
         return;
     }
     setLifeEventBit(VISTO_0 + 8 * k + n);
@@ -249,10 +263,10 @@ static const TextoPret* texto_de_corazon(u16 banco, u16 mensaje) {
         return &txt_corazon[k][mensaje];
     }
     if (banco == FARM_VISITS_TEXT_INDEX && mensaje == PREGUNTA_VISITA) {
-        return n == SALIDA ? &txt_corazon_salida[k] : &txt_corazon_confianza[k];
+        return n == SALIDA ? &txt_corazon_salida[k] : n == DECLARA ? &txt_corazon_declara[k] : &txt_corazon_confianza[k];
     }
-    if (banco == FARM_VISITS_TEXT_INDEX && mensaje == MENU_VISITA && n == CONFIANZA) {
-        return &txt_corazon_menu[k];
+    if (banco == FARM_VISITS_TEXT_INDEX && mensaje == MENU_VISITA && n != SALIDA) {
+        return n == DECLARA ? &txt_corazon_declara_menu[k] : &txt_corazon_menu[k];
     }
     return NULL;
 }

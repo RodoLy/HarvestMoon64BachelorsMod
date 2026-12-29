@@ -98,7 +98,7 @@ CONTESTAS = {
 
 
 def sucesos(q, grupos):
-    from textos_pretendientes import CORAZON as TODAS
+    from textos_pretendientes import CORAZON as TODAS, CORAZON_DECLARA_MENU
     i = RIVALES.index(q)
     frases = dict(zip(TODAS[q], grupos["txt_corazon"]))
     t = []
@@ -109,6 +109,10 @@ def sucesos(q, grupos):
         if clave == "confianza":
             n = ANTES_DE_PREGUNTAR[q]
             suyas = suyas[:n] + pregunta + [(CONTESTAS[q].get(k, "contestes lo que contestes"), f) for k, f in suyas[n:]]
+        elif clave == "declara":
+            si, no = (f"«{x}»" for x in CORAZON_DECLARA_MENU[i][1].split("\n")[::-1 if q == "Cliff" else 1])
+            suyas = [("", f) for k, f in suyas if k not in ("si", "no", "adios")] + [("te pregunta", grupos["txt_corazon_declara"][0])] + [
+                ({"si": si, "no": no, "adios": f"{si}, al irse"}[k], f) for k, f in sorted(suyas, key=lambda x: x[0] == "no") if k in ("si", "no", "adios")]
         elif clave == "salida":
             suyas = pregunta + [({"si": "«OK»", "no": "«I’m busy»"}.get(k, "ya allí, de noche"), f) for k, f in suyas]
         else:
