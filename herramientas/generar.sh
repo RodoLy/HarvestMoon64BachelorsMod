@@ -29,6 +29,11 @@ hijos() {
     py banco_escenas anadir "$D" datos/houseCutscenes_hijos.cutscene \
         0x802F5000 datos/simbolos_house.txt mod/src/banco_hijos.h banco_hijos 0x109920 0x10EA80 .hijo_pone_harris
 }
+corazon() {
+    py eventos_corazon "$D" datos/corazon.cutscene datos/simbolos_corazon.txt &&
+    py banco_escenas ensamblar "$D" datos/corazon.cutscene \
+        0x802F5000 datos/simbolos_corazon.txt mod/src/banco_corazon.h banco_corazon
+}
 claire() { py claire_acostada "$FARM_GIRL"/mod/src/granjera_data.h mod/src/claire_acostada.h; }
 textos() { py textos_pretendientes "$D" "$D/baserom.us.z64"; }
 charla() { py charla_rivales "$D/src/bytecode/dialogues" --c > mod/src/charla_rivales.h; }
@@ -36,7 +41,7 @@ dormir() { py dormir_rivales "$D" "$D/baserom.us.z64" tmp/dormir.png mod/src/dor
 festivales() { py festivales "$D" "$D/baserom.us.z64" mod/src/festivales.h; }
 
 mal=0
-for f in boda baile cosecha hijos claire textos charla dormir festivales; do
+for f in boda baile cosecha hijos corazon claire textos charla dormir festivales; do
     $f &
 done
 for p in $(jobs -p); do

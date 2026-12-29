@@ -4,7 +4,7 @@
 
 A mod for **Harvest Moon 64: Recompiled** that lets you marry the girls' rivals: **Harris, Gray, Jeff, Cliff or Kai**. You can play as the boy, or as the farm girl with my other mod, [Farm Girl (Back to Nature)](https://github.com/RodoLy/HarvestMoon64FarmGirlMod). Each one works alone, and they work together.
 
-Version 0.5.2 · by RodoLy
+Version 0.6.0 · by RodoLy
 
 > [!NOTE]
 > **This mod was made with the help of AI.** I directed it and supervised every step: what to do, how each character should talk, testing it on my own PC and deciding what stays. If you don't like that it was made with AI's help, that's fine: just don't use it.
@@ -12,6 +12,7 @@ Version 0.5.2 · by RodoLy
 ## Features
 
 - **Courting:** talk to a rival to see his friendship heart. At 201 (the pink heart) Rick sells the blue feather. Give it to him and the wedding is on Sunday.
+- **Heart events:** five scenes with each boy while you are single, in order as his friendship grows: a gift at your farm, a visit to his favorite place, something he tells nobody, an evening out and what he feels. If you get sick and he likes you more than any girl does, he comes to take care of you.
 - **Time to propose:** a rival marries his own girl only at 255 friendship, the maximum. In the original game it is 200, and you can go back to that in the options. Your fiancé or husband never marries her.
 - **Married life:** he is home from evening to morning, on his days off and on festival days, sleeps in your bed and says new things every day. He makes dinner on your birthday, on your anniversary and on the baby's birthday.
 - **Festivals:** the couple nights are with him, and you can ask any of the five to dance at the Flower Festival and the Harvest Festival. If Claire is the Goddess of the Flower Festival, she can choose one of them too.
@@ -32,6 +33,7 @@ If you marry a rival, keep the mod enabled for that save: the original game does
 
 - *Rival wedding friendship*: 255 (default) or 200, as in the original game.
 - *Having a baby*: Automatic (default), Pregnancy or Harvest Goddess.
+- *Heart events*: On (default) or Off.
 
 ## Building
 

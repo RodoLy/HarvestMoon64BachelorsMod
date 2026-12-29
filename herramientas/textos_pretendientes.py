@@ -603,6 +603,199 @@ DIOSA_FLORES = [juego("flowerFestival", 105), juego("flowerFestival", 106),
 BAILE = {"Harris": 68, "Gray": 75, "Jeff": 80, "Cliff": 86, "Kai": 92}
 
 # Quién habla en los grupos que no van uno por rival.
+# Los sucesos de corazón (herramientas/eventos_corazon.py): cinco por cada uno, como
+# los de las chicas. Cada escena pide su texto por su nombre. Lo que ya dice en HM64
+# va con su número; los planes salen de sus temas del juego y, en Gray, Cliff y Kai,
+# de sus escenas en Harvest Moon Girl (el paseo, la foto, las estrellas, el mar), con
+# palabras de HM64. Las preguntas y los menús van aparte: los abre el juego.
+CORAZON = {
+    "Harris": {
+        # 1. Te trae a la granja el plato de su abuela.
+        "regalo_hola": juego("harris", 72),
+        "regalo_da": H("<3>Oh, uhmmm..... // <1>This is the dish|my grandma often|cooked. I made // too much, so|this is for you.", "Harris 40 y 42"),
+        "regalo_come": juego("harvestFestival", 11),
+        "regalo_adios": H("<1>I still have|mail to deliver.|See you later.", "Harris 33 y 78"),
+        # 2. Su domingo en la biblioteca.
+        "propio_hola": juego("harris", 25),
+        "propio_libro": juego("harris", 26),
+        "propio_cartero": H("<2>It says here|this village had|a mailman a long // time ago. // And there was no|road at all!", "nuestra, con su libro de historia (Harris 26) y su trabajo"),
+        "propio_tarde": H("<3>Oh...is it this|late already? // I, I don't know|what I read...", "nuestra; se despista contigo delante (Harris 40)"),
+        "propio_adios": H("<2>I'm glad I took|it easy today. // <1>It's getting|dark. Take care.", "Harris 23, 24 y 35"),
+        # 3. La carta que se le cae en el camino.
+        "confianza_es_mia": juego("harris", 47),
+        "confianza_no": H("<1>I see.... // <2>Thank you for|picking it up,|[PLAYER_NAME].", "Harris 38"),
+        "confianza_para_mi": H("<3>H—h—how did you|know that!? // No, I mean...|It doesn't have|an address yet.", "Harris 25 y mercado 21"),
+        "confianza_reescribe": juego("harris", 48),
+        "confianza_adios": H("<3>Well, I, I'll be|going back to|work.", "mercado 36"),
+        # 4. La vista desde la montaña.
+        "salida_si": H("<2>Oh, good! It's|not far.", "nuestra"),
+        "salida_no": juego("farmVisits", 503),
+        "salida_vista": juego("sowingFestival", 63),
+        "salida_luces": H("<1>Do you see all|those lights? // I go to every|one of them with|the mail.", "nuestra, de cartero (Harris 12)"),
+        "salida_piernas": H("<2>When I go to|your farm, my|legs feel so // light, like I'm|floating.", "Harris 80"),
+        "salida_apuro": H("<3>Oh, uhmmm..... // I mean...the|road there is|very good.", "nuestra; se apura y cambia de tema (Harris 40)"),
+        "salida_adios": H("<1>It's cold up|here. Let's go|home.", "Harris 31 y 64"),
+        # 5. La carta en mano.
+        "declara_hola": H("<1>Good morning.|There's a letter|for you today. // <3>...It doesn't|have an address.|I brought it // myself.", "Harris 13 y mercado 21"),
+        "declara_dice": H("<3>I gave it a lot|of thought... // I like you,|[PLAYER_NAME].", "Harris 53"),
+        "declara_mas": H("<2>At first I was|happy just to|see you. // But I'm greedy.|I want to talk|with you more // and more...", "Harris 51"),
+        "declara_adios": H("<3>I, I'll be going|back to work!", "mercado 36"),
+    },
+    "Gray": {
+        "regalo_hola": juego("gray", 31),
+        "regalo_da": G("<1>...I made too|many. Eat before|it gets cold.", "Gray 33 y 65"),
+        "regalo_come": juego("gray", 30),
+        "regalo_adios": juego("gray", 2),
+        # 2. Con tu perro.
+        "propio_perro": juego("gray", 44),
+        "propio_hola": juego("harvestFestival", 12),
+        "propio_listo": juego("gray", 23),
+        "propio_bien": G("<1>...It comes when|you call. // <2>You take good|care of it. Not|bad.", "Gray 19 y Fiesta de la Vaca 20"),
+        "propio_adios": juego("gray", 26),
+        # 3. La oveja que no come.
+        "confianza_no_come": G("<1>......It won't|eat. Not since|yesterday.", "nuestra, con sus animales"),
+        "confianza_queda": G("<3>......Do what|you want.", "nuestra, a su manera (Gray 12)"),
+        "confianza_ya": G("<2>......It ate.", "nuestra"),
+        "confianza_gracias": G("<1>You didn't say|a word. // Animals like|that. // <3>......Me too.", "Gray 52, y lo que piensa de hablar (Gray 48)"),
+        "confianza_va": G("<1>......Right. You|have your own|animals. // Take care of|them.", "Gray 32"),
+        "confianza_adios": juego("gray", 39),
+        # 4. Las flores del rancho.
+        "salida_si": juego("sowingFestival", 66),
+        "salida_no": juego("farmVisits", 509),
+        "salida_flores": G("<1>My mother liked|these flowers. // I buy the seeds|every spring. // ...Is it|strange?", "tienda 18, Fiesta de las Flores 71 y Fiesta de los Espíritus 49"),
+        "salida_callado": G("<1>I'm a poor|talker. // <2>...That's OK|with you. Good.", "Gray 52"),
+        "salida_adios": G("<1>......It's late.|Let's go.", "nuestra"),
+        # 5. Lo dice.
+        "declara_nada": juego("gray", 12),
+        "declara_mentira": G("<1>......No. That's|a lie.", "nuestra, sobre Gray 12"),
+        "declara_dice": G("<3>......I like|you. // <1>As much as the|animals.", "nuestra, con lo que más quiere"),
+        "declara_adios": G("<1>That's all. // ...Hurry up and|get back to|work.", "Gray 39"),
+    },
+    "Jeff": {
+        "regalo_hola": juego("jeff", 3),
+        "regalo_da": J("<1>When you're|tired, sweets|are good. // I brought you|some cake.", "Jeff 5"),
+        "regalo_come": J("<1>Isn't it good? // <2>I've been|whipping cream|all morning. I // can't raise my|hand.", "Jeff 6 y 87"),
+        "regalo_adios": juego("farmVisits", 631),
+        # 2. La lección de té.
+        "propio_hola": J("<1>Welcome. // <2>You're the first|customer today. // <1>I have time, so|I'll teach you|how to make tea.", "Jeff 2, 20 y 22"),
+        "propio_secreto": juego("jeff", 15),
+        "propio_prueba": J("<1>Now you try. Use|the magic|formula.", "Jeff 17"),
+        "propio_dulce": juego("jeff", 50),
+        "propio_mejor": J("<3>It's better than|mine! // <2>...Please don't|tell anybody.", "Jeff 23"),
+        # 3. Pescando el lunes.
+        "confianza_hola": juego("jeff", 34),
+        "confianza_pica": J("<3>Huh! A fish!|What should I|do!?", "Jeff 58 y 85"),
+        "confianza_escapa": J("<1>What can I say?|It got away.", "Jeff 47"),
+        "confianza_te": juego("jeff", 36),
+        "confianza_no": J("<2>Is that so? // <1>Well, that's|what the fish|said, too.", "Jeff 51"),
+        # 4. De noche en el bar.
+        "salida_si": J("<1>Good. Let's go.", "farmVisits 514"),
+        "salida_no": J("<2>Is that so?|Maybe next time,|then.", "Jeff 51 y tienda 20"),
+        "salida_bar": juego("jeff", 41),
+        "salida_puerta": J("<2>Lately I look at|the door every|time it opens. // <1>...It's usually|the Mayor.", "nuestra, con su panadería vacía (Jeff 20)"),
+        "salida_noche": juego("jeff", 88),
+        # 5. Se da cuenta.
+        "declara_hola": J("<2>[PLAYER_NAME]...|What can I say?|I'm not good at // this kind of|thing.", "Jeff 47 y mercado 38"),
+        "declara_dice": J("<3>I suddenly|realized... // <1>I like you,|[PLAYER_NAME].", "Jeff 46"),
+        "declara_mas": J("<1>I would have|regretted not|telling you.", "Jeff 65"),
+        "declara_adios": J("<3>Oh, my goodness.|I left the|bakery open!", "Jeff 85"),
+    },
+    "Cliff": {
+        "regalo_hola": C("<1>Hi, [PLAYER_NAME].|What's up?", "Cliff 43, que lleva dentro el nombre de una de tus vacas"),
+        "regalo_da": juego("cliff", 37),
+        "regalo_come": C("<1>You drank it|all? Even Cain|can't stand it.", "nuestra, con Cain"),
+        "regalo_adios": juego("cliff", 28),
+        # 2. Cain.
+        "propio_huevo": juego("cliff", 69),
+        "propio_amigo": juego("cliff", 70),
+        "propio_brazo": C("<1>Hold out your|hand. Stay|still.", "nuestra"),
+        "propio_gusta": juego("cliff", 68),
+        "propio_adios": C("<2>...That's a|first. // <1>See you.", "Cliff 1"),
+        # 3. La foto que se le cae.
+        "confianza_mia": C("<2>...Hey. That's|mine.", "nuestra"),
+        "confianza_quien": C("<1>My family. It's|the only picture|I have.", "Harvest Moon Girl, la foto de su familia"),
+        "confianza_toma": juego("cliff", 31),
+        "confianza_perder": juego("cliff", 66),
+        "confianza_adios": C("<1>...So, thanks. // Cain, you should|have told me.", "nuestra, con su ironía"),
+        # 4. Las estrellas.
+        "salida_si": C("<1>Good. Cain knows|the way.", "nuestra, con Cain"),
+        "salida_no": C("<1>Shucks. Well,|the stars won't|run away.", "farmVisits 529"),
+        "salida_sitios": juego("cliff", 65),
+        "salida_estrellas": C("<1>The stars are|the same|everywhere. // <2>But tonight they|look better...", "nuestra, con sus viajes (Cliff 65)"),
+        "salida_compania": C("<1>Maybe it's who|I'm with. // ......I mean|Cain.", "nuestra, con su ironía"),
+        "salida_adios": C("<1>It's late. Let's|go back.", "nuestra"),
+        # 5. No se va.
+        "declara_sur": C("<2>This morning I|was heading|south. // I walked as far|as the road. // <1>...Then I came|back.", "Cliff 30"),
+        "declara_palabras": C("<2>I don't trust|words, so I'll|only say this // once.", "Cliff 13"),
+        "declara_dice": C("<3>I like you.", "nuestra"),
+        "declara_adios": C("<1>Ha, ha. Don't|make that face.|See you again.", "Cliff 28 y 43"),
+    },
+    "Kai": {
+        "regalo_hola": juego("kai", 4),
+        "regalo_da": K("<1>Look! Oranges|from back home! // My brothers sent|me a lot. Try|one!", "Kai 11 y 13"),
+        "regalo_come": K("<3>Isn't it sweet?|It's the sun|down south!", "Kai 10 y 20"),
+        "regalo_adios": juego("farmVisits", 539),
+        # 2. La tierra de las viñas.
+        "propio_tierra": juego("kai", 7),
+        "propio_ayuda": K("<1>Do you want to|help? Let's do|our best!", "Kai 71"),
+        "propio_caer": juego("kai", 2),
+        "propio_cara": K("<3>Ha ha ha! You|have soil on|your face! // <1>...Me too?|Where?", "Kai 41"),
+        "propio_adios": juego("kai", 63),
+        # 3. Su barrica.
+        "confianza_hola": juego("kai", 47),
+        "confianza_barrica": K("<2>...This one is|mine. I made it|from my own // grapes. The|Master doesn't|know.", "Kai 49 y 29"),
+        "confianza_dilo": juego("kai", 31),
+        "confianza_prueba": K("<1>You'd be the|first to drink|it!", "nuestra"),
+        "confianza_rico": K("<3>It's good!?|Really!? // <1>OK! I'll tell|the Master|tomorrow!", "Kai 31"),
+        "confianza_adios": juego("kai", 66),
+        # 4. El mar de noche.
+        "salida_si": K("<3>Great! Let's|go!", "nuestra"),
+        "salida_no": K("<2>Oh, I'm sorry... // <1>Next time, then!", "farmVisits 537"),
+        "salida_mar": juego("kai", 80),
+        "salida_casa": K("<2>My hometown is|across that|ocean. // I haven't gone|back in five|years.", "Kai 10 y 80"),
+        "salida_ensenar": K("<3>I want to show|it to you! // <1>The oranges, the|sea... // And all my noisy|brothers!", "Kai 11 y 13; Harvest Moon Girl, su isla"),
+        "salida_adios": K("<1>It's late! Let's|go back!", "nuestra"),
+        # 5. A gritos.
+        "declara_corre": K("<2>Phew...I ran all|the way here...", "Kai 76"),
+        "declara_valor": K("<2>I haven't had|the guts to say|this. It's // shameful!", "Kai 29 y 30"),
+        "declara_dice": K("<3>I like you,|[PLAYER_NAME]!!", "nuestra, a gritos"),
+        "declara_mas": K("<1>I said it! // <2>...Do you think|the whole|village heard?", "nuestra"),
+        "declara_adios": juego("farmVisits", 633),
+    },
+}
+# Lo que te preguntan y, en la tercera, qué puedes contestar (en la cuarta, el
+# «OK / I'm busy» del juego).
+CORAZON_CONFIANZA = [
+    H("<3>[PLAYER_NAME]...|did you read it?", "nuestra"),
+    juego("gray", 13),
+    J("<1>I made tea for|two, just in|case. Will you // join me?", "Jeff 36"),
+    C("<2>.......... // You're not going|to ask?", "Cliff 31"),
+    K("<2>What should I|do? If it's no|good, he'll // shout at me...", "Kai 28"),
+]
+CORAZON_MENU = [("mod", t, "las respuestas") for t in ("No\nIs it for me?", "I’ll stay\nI’ll go home", "OK\nI’m busy", "Who are they?\nHere you are", "Tell him\nLet me try it")]
+CORAZON_SALIDA = [
+    H("<1>Good evening. My|work is done for|today. // <3>Uhmm...there's a|place I want to|show you. // Do you have the|time?", "Harris 56 y 64"),
+    juego("farmVisits", 506),
+    juego("jeff", 25),
+    C("<1>Hey. The sky is|clear tonight. // Do you want to|go see the|stars?", "nuestra; en Harvest Moon Girl te invita a salir de noche"),
+    K("<1>[PLAYER_NAME]!|Let's go to the|beach tonight!", "Kai 80; en Harvest Moon Girl, su paseo por la playa"),
+]
+# Si caes enfermo y ninguna chica te aprecia más: la visita que hacen ellas (casa 158 y 160).
+CORAZON_ENFERMO = [
+    H("<3>S—sorry for|intruding. But|there was no // answer... // <1>This is soup|and this is|medicine.", "María ahí (casa 158)"),
+    G("<1>......Don't|move. // When animals are|sick, they rest. // You too. Eat.", "María ahí (casa 158) y Gray 19"),
+    J("<2>Oh, you're|awake. You need|to rest. // <1>This is ginger|soup. My grandma|taught me.", "Elli ahí (casa 308) y Jeff 7"),
+    C("<1>Hi. There was no|answer so I just|came in. // This is hunters'|soup. Don't ask|what's in it.", "Ann ahí (casa 374) y Cliff 37"),
+    K("<2>[PLAYER_NAME]!|Are you OK!? // <1>I brought soup!|And medicine!", "tienda 51"),
+]
+CORAZON_ENFERMO_ADIOS = [
+    H("<1>Please get lots|of rest today. // Take care of|yourself.", "María ahí (casa 160) y Harris 35"),
+    G("<1>...Get some|sleep.", "Gray de médico (64:410)"),
+    J("<1>Good night. When|you're better,|come and have // some tea.", "Jeff 77 y 0"),
+    C("<1>Cain says get|well. // ......OK, I said|it.", "nuestra, con su ironía"),
+    K("<2>...Did I shout?|Sorry! // <1>Get well soon!", "nuestra"),
+]
+
 QUIEN = {"txt_baile_alcalde": ["Mayor"], "txt_cosecha_jeff": ["Jeff"], "txt_hijo_partera": ["Midwife"], "txt_hijo_diosa": ["Harvest_Goddess"] * 3,
          "txt_hijo_adopta": RIVALES + CHICAS, "txt_hijo_ellas_nombre": CHICAS, "txt_hijo_ellas_noche": CHICAS,
          "txt_hijo_adoptado": [re.sub(r".*AVATAR:([A-Z]+)_.*", lambda m: m[1].capitalize(), a[2][1], flags=re.S) for a in ADOPTADO], "txt_hijo_papa": ["Baby"],
@@ -611,6 +804,9 @@ QUIEN = {"txt_baile_alcalde": ["Mayor"], "txt_cosecha_jeff": ["Jeff"], "txt_hijo
 # Aquí «he/his/him» es el abuelo, el bebé (en el juego siempre es niño) o tu
 # marido, y «she», la Diosa; nunca quien juega.
 HABLAN_DE_OTRO = {"txt_final_" + n for n in ("deseo", "palabras", "averiguaste", "si_bebe", "si")} | {"txt_vecinos", "txt_cena_menu"}
+# Hablan de un perro, de Cain, del dueño de las viñas o de quien te mira en el banco.
+DE_OTRO = {"Good boy.", "I hatched Cain from an egg. ...So, he thinks I’m his father.", "Tell him Let me try it",
+           "What should I do? If it’s no good, he’ll shout at me..."}
 DE_HIJOS = re.compile(r"txt_hijos?_")
 # Y ahí siguen prohibidas las que solo pueden ser de quien juega.
 GENERO_HIJOS = re.compile(r"\b(wife|husband|guys?|lady|m[ae]n|wom[ae]n|bride|groom|sweetheart|mom(my)?|mothers?|dad)\b", re.I)
@@ -636,7 +832,7 @@ def limpio(texto):
 
 
 def con_genero(nombre, texto):
-    if nombre in HABLAN_DE_OTRO:
+    if nombre in HABLAN_DE_OTRO or limpio(texto) in DE_OTRO:
         return False
     return (GENERO_HIJOS if DE_HIJOS.match(nombre) else GENERO).search(limpio(texto))
 
@@ -704,6 +900,10 @@ def main():
     grupos += [("txt_hijo_adopta", ADOPTA, FILAS), ("txt_hijo_ellas_nombre", ELLAS_NOMBRE, FILAS), ("txt_hijo_ellas_noche", ELLAS_NOCHE, FILAS),
                ("txt_hijo_adoptado", [a[2] for a in ADOPTADO], FILAS)]
 
+    grupos += [(f"txt_corazon_{r.lower()}", list(CORAZON[r].values()), FILAS) for r in RIVALES]
+    grupos += [("txt_corazon_confianza", CORAZON_CONFIANZA, FILAS), ("txt_corazon_menu", CORAZON_MENU, 2), ("txt_corazon_salida", CORAZON_SALIDA, FILAS),
+               ("txt_corazon_enfermo", CORAZON_ENFERMO, FILAS), ("txt_corazon_enfermo_adios", CORAZON_ENFERMO_ADIOS, FILAS)]
+
     errores, hoja = [], []
     salida = [
         "/* Generado por herramientas/textos_pretendientes.py (no editar a mano).",
@@ -760,6 +960,9 @@ def main():
         salida.append(f"static const TextoPret* const txt_{n}[5] = {{ " + ", ".join(f"txt_{n}_{r.lower()}" for r in RIVALES) + " };")
         salida.append(f"static const u8 cuantas_{n}[5] = {{ " + ", ".join(str(len(c)) for c in t) + " };")
     salida.append("")
+    salida.append("static const TextoPret* const txt_corazon[5] = { " + ", ".join(f"txt_corazon_{r.lower()}" for r in RIVALES) + " };")
+    salida.append("static const u8 cuantas_corazon[5] = { " + ", ".join(str(len(CORAZON[r])) for r in RIVALES) + " };")
+    salida.append("")
     salida.append("/* De quién y cuál es la que cambia cada una de txt_hijo_adoptado. */")
     salida.append("static const u16 cual_hijo_adoptado[][2] = { " + ", ".join(f"{{ {macro(b)}, {n} }}" for b, n, _ in ADOPTADO) + " };")
     salida.append("")
@@ -781,4 +984,5 @@ def main():
         Path(sys.argv[sys.argv.index("--hoja") + 1]).write_text(json.dumps(hoja, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-main()
+if __name__ == "__main__":
+    main()

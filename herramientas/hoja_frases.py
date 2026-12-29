@@ -3,7 +3,8 @@ juego que sale en ese momento, partida en páginas como en la caja de texto y co
 su origen. Lee lo que escribe textos_pretendientes.py --hoja y los retratos de
 retratos.py.
 
-Uso (desde la raíz del repositorio): python hoja_frases.py <hoja.json> <retratos/> <salida.html>
+Uso (desde la raíz del repositorio): python hoja_frases.py <hoja.json> <retratos/> <salida.html> [--corazon]
+Con --corazon, solo los sucesos de corazón, escena por escena.
 """
 import base64
 import html
@@ -77,6 +78,48 @@ SECCIONES = {
         "txt_final_sol": "La última frase",
     },
 }
+# Los sucesos de corazón: cada escena con sus frases en orden; la pregunta y las
+# respuestas, donde salen.
+CORAZON = {
+    "regalo": "1. Viene a la granja con algo hecho por él",
+    "propio": "2. Lo suyo: le encuentras en su sitio",
+    "confianza": "3. Lo que no cuenta a nadie",
+    "salida": "4. Te invita a salir",
+    "declara": "5. Te lo dice",
+}
+ANTES_DE_PREGUNTAR = {"Harris": 1, "Gray": 1, "Jeff": 1, "Cliff": 1, "Kai": 2}
+CONTESTAS = {
+    "Harris": {"no": "«No»", "para_mi": "«Is it for me?»"},
+    "Gray": {"queda": "«I’ll stay»", "ya": "«I’ll stay»", "gracias": "«I’ll stay»", "adios": "«I’ll stay»", "va": "«I’ll go home»"},
+    "Jeff": {"pica": "«OK»", "escapa": "«OK»", "te": "«OK»", "no": "«I’m busy»"},
+    "Cliff": {"quien": "«Who are they?»", "toma": "«Here you are»"},
+    "Kai": {"dilo": "«Tell him»", "prueba": "«Let me try it»", "rico": "«Let me try it»"},
+}
+
+
+def sucesos(q, grupos):
+    from textos_pretendientes import CORAZON as TODAS
+    i = RIVALES.index(q)
+    frases = dict(zip(TODAS[q], grupos["txt_corazon"]))
+    t = []
+    for clave, titulo in CORAZON.items():
+        t.append(f"<h3>{titulo}</h3><div class='reja'>")
+        suyas = [(k[len(clave) + 1:], f) for k, f in frases.items() if k.startswith(clave + "_")]
+        pregunta = [("te pregunta", grupos["txt_corazon_" + clave][0])] if clave in ("confianza", "salida") else []
+        if clave == "confianza":
+            n = ANTES_DE_PREGUNTAR[q]
+            suyas = suyas[:n] + pregunta + [(CONTESTAS[q].get(k, "contestes lo que contestes"), f) for k, f in suyas[n:]]
+        elif clave == "salida":
+            suyas = pregunta + [({"si": "«OK»", "no": "«I’m busy»"}.get(k, "ya allí, de noche"), f) for k, f in suyas]
+        else:
+            suyas = [("", f) for _, f in suyas]
+        t += [tarjeta(f"{n}. {k}".strip(), *f) for n, (k, f) in enumerate(suyas, 1)]
+        t.append("</div>")
+    t.append("<h3>Si caes enfermo y te aprecia más que ninguna chica</h3><div class='reja'>")
+    t += [tarjeta(k, *grupos[n][0]) for k, n in (("Al llegar", "txt_corazon_enfermo"), ("Al irse", "txt_corazon_enfermo_adios"))]
+    return "".join(t) + "</div>"
+
+
 PUEBLO = {
     "txt_cosecha_jeff": ["Fiesta de la Cosecha, si le dices que ha engordado"],
     "txt_baile_alcalde": ["El alcalde, si eres el rey de las Flores y no bailas con la diosa"],
@@ -149,6 +192,9 @@ for q in RIVALES:
     for nombre, quien, clase, origen, texto in hoja:
         if quien == q:
             grupos.setdefault(re.sub(rf"_{q.lower()}$", "", nombre), []).append((clase, origen, texto))
+    if "--corazon" in sys.argv:
+        cuerpo.append(f'<article id="{q}"><h2>{q}</h2>' + sucesos(q, grupos) + "</article>")
+        continue
     t = [f'<article id="{q}"><h2>{q}</h2><p class="nota">Además se quedan {len(grupos["vale"])} frases suyas de cada día (estaciones, lluvia, su trabajo), que alternan con las de casado.</p>']
     for seccion, situaciones in SECCIONES.items():
         t.append(f'<h3>{seccion}</h3><div class="reja">')
@@ -158,6 +204,7 @@ for q in RIVALES:
             t += [tarjeta(titulo + (f", frase {i + 1}" if len(g) > 1 else ""), *f) for i, f in enumerate(g)]
         t.append("</div>")
     faltan = set(grupos) - vistas - {"vale", "txt_boda", "txt_hijo_adoptado", "txt_cosecha"}
+    faltan = {n for n in faltan if not n.startswith("txt_corazon")}
     if faltan:
         sys.exit(f"sin título: {sorted(faltan)}")
     cuerpo.append("".join(t) + "</article>")
@@ -166,9 +213,12 @@ for nombre, titulos in PUEBLO.items():
     g = [x for x in hoja if x[0] == nombre]
     assert len(g) == len(titulos), nombre
     t += [tarjeta(titulo, *x[2:]) for titulo, x in zip(titulos, g)]
-cuerpo.append("".join(t) + "</div></article>")
+if "--corazon" in sys.argv:
+    hoja = [x for x in hoja if x[0].startswith("txt_corazon")]
+else:
+    cuerpo.append("".join(t) + "</div></article>")
 
-indice = "".join(f'<a href="#{q}">{q.replace("Pueblo", "El pueblo")}</a>' for q in RIVALES + ("Pueblo",))
+indice = "".join(f'<a href="#{q}">{q.replace("Pueblo", "El pueblo")}</a>' for q in RIVALES + (() if "--corazon" in sys.argv else ("Pueblo",)))
 retratos = "".join(f".{c}{{width:{w + w // 4}px;height:{h + h // 4}px;background-image:url(data:image/png;base64,{d})}}\n" for c, (d, w, h) in usadas.items())
 Path(sys.argv[3]).write_text("""<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Frases de los pretendientes</title>
 <style>

@@ -219,7 +219,7 @@ class Juego:
                 L.pon_imita(a, CERO)
         for a, v in canciones(syms, rom).items():
             L.cancion(a, v)
-        for k, v in {"boda_rival": 0, "hijos": 0, "textos": 0, **opciones}.items():
+        for k, v in {"boda_rival": 0, "hijos": 0, "corazon": 0, "textos": 0, **opciones}.items():
             L.opcion(k.encode(), v)
         self.ganchos, self.mod, self.propias, mas = {}, {}, {}, 0
         self.parches = parches

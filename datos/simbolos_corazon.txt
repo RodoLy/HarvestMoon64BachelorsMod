@@ -1,0 +1,5 @@
+# Símbolos de la decomp (config/us/symbol_addrs.txt)
+gCutsceneIndex = 0x801c3b66
+gCutsceneCompletionFlags = 0x801891d4
+gHappiness = 0x80182fb8
+npcAffection = 0x801c3f90

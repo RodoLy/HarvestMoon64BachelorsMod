@@ -23,7 +23,8 @@
 //     cada día cambia por frases de casado, y Cliff y Kai no se van del pueblo;
 //   - en la Fiesta de las Flores puedes bailar con un rival;
 //   - hijos, con las reglas del juego: la granjera se queda embarazada y al
-//     chico se lo trae la Diosa de la Cosecha (opción «Having a baby»).
+//     chico se lo trae la Diosa de la Cosecha (opción «Having a baby»);
+//   - antes de todo eso, cinco sucesos de corazón con cada uno (corazon.h).
 
 #include "modding.h"
 #include "recomputils.h"
@@ -45,6 +46,8 @@
 #include "game/animals.h"
 #include "game/groundObjects.h"
 #include "game/items.h"
+#include "game/cutsceneCompletionFlags.h"
+#include "mainLoop.h"
 #include "buffers/buffers.h"
 #include "assetIndices/cutscenes.h"
 #include "assetIndices/entities.h"
@@ -55,6 +58,7 @@
 #include "banco_baile.h"
 #include "banco_cosecha.h"
 #include "banco_hijos.h"
+#include "banco_corazon.h"
 #include "textos_pretendientes.h"
 #include "charla_rivales.h"
 #include "dormir_rivales.h"
@@ -101,6 +105,8 @@ _Static_assert(BANCO_COSECHA_SITIO + BANCO_COSECHA_TAM <= FONT_TEXTURE_BUFFER - 
 _Static_assert(CUANTOS(banco_cosecha_entradas) == 6, "baile_cosecha.py cambia seis saltos del banco de la fiesta");
 _Static_assert(BANCO_HIJOS_SITIO + BANCO_HIJOS_TAM <= FONT_TEXTURE_BUFFER - CUTSCENE_BYTECODE_BUFFER_2,
                "las escenas del bebé no caben detrás del banco de la casa");
+_Static_assert(BANCO_CORAZON_TAM <= FONT_TEXTURE_BUFFER - CUTSCENE_BYTECODE_BUFFER_2,
+               "las escenas de corazón no caben en su búfer");
 _Static_assert(CUANTOS(banco_hijos_entradas) == 5, "hijos_casa.py cambia cinco saltos del banco de la casa");
 
 static const u16 bancoTextoRival[5] = { HARRIS_TEXT_INDEX, GRAY_TEXT_INDEX, JEFF_TEXT_INDEX, CLIFF_TEXT_INDEX, KAI_TEXT_INDEX };
@@ -299,10 +305,15 @@ static void preparar_noche(void);
 static void preparar_baile(void);
 static void preparar_cosecha(void);
 static int preparar_hijos(void);
+static int preparar_corazon(void);
+static void visita_al_enfermo(void);
 
 RECOMP_HOOK_RETURN("loadCutscene")
 void pret_escena_cargada(void) {
     escenasCargadas++;
+    if (preparar_corazon()) {
+        return;
+    }
     if (boda_con_el()) {
         copiar((u8*)CUTSCENE_BYTECODE_BUFFER_2, banco_boda, BANCO_BODA_TAM);
     } else if (gCutsceneIndex == CUTSCENE_FLOWER_FESTIVAL) {
@@ -1082,6 +1093,7 @@ static int toca_la_noche(void) {
 // de la pantalla del nombre (src/game/namingScreen.c) toca la noche.
 RECOMP_HOOK("loadCutscene")
 void pret_escena_antes(void) {
+    visita_al_enfermo();
     if (eligiendoCasa) {
         if (adoptando && !casado_con_rival() && le_toca_nacer()) {
             gCutsceneIndex = CUTSCENE_HOUSE_POPURI_BIRTH;
@@ -1539,8 +1551,15 @@ static const TextoPret* frase_de_casado(int k, u16 mensaje) {
     return t != NULL ? t : &txt_casado[k][turnoCasado++ % cuantas_casado[k]];
 }
 
+#include "corazon.h"
+
 static const TextoPret* texto_del_mod(u16 banco, u16 mensaje) {
+    const TextoPret* deCorazon = texto_de_corazon(banco, mensaje);
     int k;
+
+    if (deCorazon != NULL) {
+        return deCorazon;
+    }
 
     // Final de la boda: «Married with <él> on the ...».
     if (banco == VILLAGE1_CUTSCENES_TEXT_INDEX && casado_con_rival() && mensaje == gWife - RIVAL_0) {
