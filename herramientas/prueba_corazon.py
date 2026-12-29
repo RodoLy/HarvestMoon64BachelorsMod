@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0, "herramientas")
 FOTOS = sys.argv[sys.argv.index("--fotos") + 1] if "--fotos" in sys.argv else None
 CADA = int(os.environ.get("CADA", 70))
+GRANDES = "GRANDES" in os.environ  # las fotos, a 1280 x 960
 CHICO = "--chico" in sys.argv
 import prueba_juego as p  # noqa: E402
 from ejecutor import Juego, png  # noqa: E402
@@ -62,8 +63,8 @@ def con_fotos(j, nombre):
         callan = not j.u32("messageBoxes", 0xA4) & 2 or bool(j.u32("messageBoxes", 0xA4) & 4)
         e["nada"] = e["nada"] + 1 if callan else 0  # y lo que hacen entre frase y frase
         if llena and not e["llena"] or e["nada"] % CADA == CADA - 1:
-            filas = []
-            for fila in j.foto()[::4]:  # al tamaño de la tele: pinta cuatro veces más grande
+            filas = j.foto() if GRANDES else []
+            for fila in [] if GRANDES else j.foto()[::4]:  # al tamaño de la tele: pinta cuatro veces más grande
                 pequena = bytearray(len(fila) // 4)
                 for c in range(3):
                     pequena[c::3] = fila[c::12]
