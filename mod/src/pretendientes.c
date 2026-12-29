@@ -770,7 +770,6 @@ static void pon16(u8* p, u16 v) {
     p[1] = v & 0xFF;
 }
 
-static const u8 dialogoRival[5] = { DIALOGUE_HARRIS, DIALOGUE_GRAY, DIALOGUE_JEFF, DIALOGUE_CLIFF, DIALOGUE_KAI };
 
 static void cambiar_escena(const CambioEscena* c, int n) {
     u8* banco = (u8*)CUTSCENE_BYTECODE_BUFFER_2;
@@ -789,9 +788,6 @@ static void cambiar_escena(const CambioEscena* c, int n) {
                 break;
             case AMISTAD:
                 *(u32*)p = (u32)&npcAffection[gWife];
-                break;
-            case DIALOGO:
-                pon16(p, dialogoRival[k]);
                 break;
             case POSE:
                 pon16(p, 38); // SET_ENTITY_DIRECTIONAL_ANIMATION
@@ -946,7 +942,6 @@ static u8 maridoFiebre;   // tu marido, mientras setDreamCutscenes cree que es E
 static u8 maridoCena;     // tu marido, mientras setKitchenCutscenes cree que es Popuri
 static u8 amistadPopuri;  // la de verdad, mientras tanto
 static u8 maridoNota;     // tu marido, mientras setHouseCutscenes cree que es Popuri
-static u8 maridoPartera;  // y mientras lo cree setVillage2Cutscenes
 
 // Quién juega no lo dice nadie, pero el mod de la granjera pinta de morado la
 // regadera verde: en getPalettePtrType2 (src/system/graphic.c) cambia estas dos
@@ -1045,8 +1040,7 @@ void pret_familia_despues(void) {
 
 // El noveno día la partera ve a tu mujer en el pueblo y le dice que está embarazada
 // (setVillage2Cutscenes, src/game/cutscenes.c): si vais a adoptar, no. Si quien está
-// embarazada es quien juega, te lo dice a ti, con tu marido delante: es la de Popuri
-// (501), con él en su sitio. Entonces ya no se lo tienes que contar (AVISADO).
+// embarazada es quien juega, se entera a su manera (se_despierta_mal, fechas.h).
 static u8 esperaPueblo;
 
 RECOMP_HOOK("setVillage2Cutscenes")
@@ -1056,11 +1050,6 @@ void pret_pueblo_antes(void) {
         esperaPueblo = gWifePregnancyCounter;
         gWifePregnancyCounter = 0;
     }
-    maridoPartera = 0;
-    if (gWifePregnancyCounter == 9 && embarazada() && !se_ha_ido() && !checkSpecialDialogueBit(AVISADO)) {
-        maridoPartera = gWife;
-        gWife = POPURI;
-    }
 }
 
 RECOMP_HOOK_RETURN("setVillage2Cutscenes")
@@ -1068,10 +1057,6 @@ void pret_pueblo_despues(void) {
     if (esperaPueblo != 0) {
         gWifePregnancyCounter = esperaPueblo;
         esperaPueblo = 0;
-    }
-    if (maridoPartera != 0) {
-        gWife = maridoPartera;
-        maridoPartera = 0;
     }
 }
 
@@ -1302,12 +1287,6 @@ static int preparar_hijos(void) {
         gWife = POPURI;
         return 1;
     }
-    if (maridoPartera != 0 && gCutsceneIndex == CUTSCENE_VILLAGE2_POPURI_PREGNANT_MIDWIFE) {
-        gWife = maridoPartera;
-        cambiar_escena(cambios_partera, CUANTOS(cambios_partera));
-        gWife = POPURI;
-        return 1;
-    }
     if (!escena_del_bebe()) {
         return 0;
     }
@@ -1453,10 +1432,6 @@ static const TextoPret* texto_de_hijos(u16 banco, u16 mensaje) {
     if (banco == BABY_TEXT_INDEX && (mensaje == 15 || mensaje == 17)) {
         return &txt_hijo_papa[0]; // tu hijo no dice «Ma ma» ni «Maddur» por tu marido
     }
-    if (banco == VILLAGE_2_CUTSCENES_TEXT_INDEX && mensaje == 4 && gCutsceneIndex == CUTSCENE_VILLAGE2_POPURI_PREGNANT_MIDWIFE) {
-        setSpecialDialogueBit(AVISADO);
-        return &txt_partera[k];
-    }
     if (banco != HOUSE_CUTSCENES_TEXT_INDEX || !(gCutsceneFlags & CUTSCENE_ACTIVE)) {
         return NULL;
     }
@@ -1510,7 +1485,7 @@ static const TextoPret* por_turno(const TextoPret* const* frases, const u8* cuan
 
 static const TextoPret* frase_de_hijos(int k) {
     if (!checkLifeEventBit(HAVE_BABY)) {
-        return checkLifeEventBit(WIFE_PREGNANT) && embarazada() ? por_turno(txt_hijos_espera, cuantas_hijos_espera, k) : NULL;
+        return checkLifeEventBit(WIFE_PREGNANT) && checkSpecialDialogueBit(AVISADO) && embarazada() ? por_turno(txt_hijos_espera, cuantas_hijos_espera, k) : NULL;
     }
     if (gHour < 6 || gHour > 19) {
         return &txt_hijo_duerme[k];
@@ -1632,11 +1607,6 @@ static const TextoPret* frase_de_casado(int k, u16 mensaje) {
 
     if (se_ha_ido()) {
         return &txt_fechas[k][cuantas_fechas[k] - 1];
-    }
-    if (!checkLifeEventBit(HAVE_BABY) && checkLifeEventBit(WIFE_PREGNANT) && !checkSpecialDialogueBit(AVISADO) &&
-        embarazada()) {
-        setSpecialDialogueBit(AVISADO);
-        return &txt_hijo_aviso_ella[k];
     }
     if (!es_su_cumple(k)) {
         cumpleDicho = 0;

@@ -8,6 +8,8 @@ Harvest Moon Girl (el pueblo donde vivió, y lo de vivir como ellos).
 """
 from textos_base import C, G, H, J, K, W, juego, narra
 
+MAL = narra("I feel a little|sick today... // Am I just tired?", "el juego si caes enfermo (casa 0) y María 100")
+
 FECHAS = {
     "Harris": {
         # Tu cumpleaños. Sabe el día como Elli: por tu abuelo.
@@ -49,6 +51,10 @@ FECHAS = {
         "malo_a": H("<1>I'll rest when|I'm finished. // <3>...Now? O—OK.", "nuestra"),
         "malo_b": H("<3>But it's|raining... // <2>Then, only the|last letters.|Thank you.", "nuestra"),
         "malo_gracias": H("<2>It's very kind|of you. I feel|better already.", "Popuri ahí (pueblo 210)"),
+        # Esperáis un bebé: te levantas mal y os lo dice la partera.
+        "partera_mal": MAL,
+        "partera_vamos": H("<3>Are you OK? You|look pale. // <1>Let's go and see|the midwife. The|mail can wait.", "la de las pociones (8) y la partera, que también cura (casa 206)"),
+        "partera_bebe": H("<3>A baby...? Our|baby? // <2>I'm so happy...", "María y Elli ahí (pueblo 2, 2 y 6)"),
         # Se ha ido de casa y vas a buscarlo.
         "vuelve_pena": H("<3>I wrote to you|every day. // But I didn't|send them...", "nuestra, de cartero"),
         "vuelve_si": H("<2>I'm sorry. Thank|you for coming.|Let's go home.", "Elli ahí (pueblo 227)"),
@@ -87,6 +93,10 @@ FECHAS = {
         "malo_a": G("<3>......You sound|like Ann. // OK. I'll sleep.", "nuestra, con su hermana"),
         "malo_b": G("<2>......The brush|is over there. // The cows know|you. Go on.", "nuestra, con sus animales"),
         "malo_gracias": G("<1>......They look|happy. // <2>Good work.", "nuestra"),
+        # Esperáis un bebé: te levantas mal y os lo dice la partera.
+        "partera_mal": MAL,
+        "partera_vamos": G("<1>......You're|pale. // Let's go to the|midwife. Now.", "nuestra, a su manera"),
+        "partera_bebe": G("<3>......A baby? // <2>......Good.", "María ahí (pueblo 2, 2)"),
         # Se ha ido de casa y vas a buscarlo.
         "vuelve_pena": G("<3>......I should|have said|something. // I'm not good at|it.", "Gray 48"),
         "vuelve_si": G("<2>......Let's go|home.", "Elli ahí (pueblo 226)"),
@@ -126,6 +136,10 @@ FECHAS = {
         "malo_a": J("<2>But the|customers... // <1>...Right. There|are no|customers.", "nuestra, con su panadería vacía"),
         "malo_b": J("<3>You'll do it? // <1>Then watch the|bread, please. // Don't let it|burn!", "nuestra, de panadero"),
         "malo_gracias": J("<1>I slept a|little. Thank|you. // <2>...Did anybody|come? // <1>I see...", "nuestra, con su panadería vacía"),
+        # Esperáis un bebé: te levantas mal y os lo dice la partera.
+        "partera_mal": MAL,
+        "partera_vamos": J("<3>Oh, no. You look|so pale... // <1>Tea won't help. // Let's go and see|the midwife.", "nuestra, con su té (Jeff 1)"),
+        "partera_bebe": J("<3>A baby!? // <2>What can I say? // <1>...Wonderful.", "Elli ahí (pueblo 2, 6)"),
         # Se ha ido de casa y vas a buscarlo.
         "vuelve_pena": J("<2>I made dinner|and you didn't|come. // It was always|cold when you|came home.", "Elli ahí (pueblo 226)"),
         "vuelve_si": J("<1>But you came for|me. I'm sorry.|Let's go home.", "Elli ahí (pueblo 227)"),
@@ -164,6 +178,10 @@ FECHAS = {
         "malo_a": C("<1>I am resting. On|a rock.|......OK, OK.", "nuestra, con su ironía"),
         "malo_b": C("<2>You want to|stay? // It's cold here.", "nuestra"),
         "malo_gracias": C("<2>When I got sick|before, I was|always alone. // <1>...This is|better.", "nuestra, con sus viajes"),
+        # Esperáis un bebé: te levantas mal y os lo dice la partera.
+        "partera_mal": MAL,
+        "partera_vamos": C("<1>Hey, you look|pale. // Let's go and see|the midwife. // Can you walk?", "nuestra; en casa, a quien se llama es a la partera (casa 407)"),
+        "partera_bebe": C("<3>...A kid? // <1>Did you hear|that, Cain?", "Cliff 56, con Cain"),
         # Se ha ido de casa y vas a buscarlo.
         "vuelve_pena": C("<2>I used to sleep|here alone. It|was OK. // Now it's too|quiet.", "nuestra; dormía en la cueva"),
         "vuelve_si": C("<3>...I'm sorry.|Let's go home. // <1>Cain is hungry,|too.", "nuestra, con Cain"),
@@ -202,6 +220,10 @@ FECHAS = {
         "malo_a": K("<2>But the|wine... // OK. If you say|so.", "nuestra, de viñador"),
         "malo_b": K("<3>You'd help me? // <2>Then clean that|barrel, please.", "nuestra, de viñador"),
         "malo_gracias": K("<1>I'm better! Can|you hear me!? // <2>...Cough.", "nuestra, a gritos"),
+        # Esperáis un bebé: te levantas mal y os lo dice la partera.
+        "partera_mal": MAL,
+        "partera_vamos": K("<2>You look pale!|Are you OK!? // <1>Let's go to the|midwife! Now!", "nuestra, a gritos"),
+        "partera_bebe": K("<3>A baby!!? // My gosh!|Everybody! We|have a baby!", "Kai 53"),
         # Se ha ido de casa y vas a buscarlo.
         "vuelve_pena": K("<3>You came to get|me!? // <2>I thought you|didn't like me|anymore...", "Popuri ahí (pueblo 222 y 223)"),
         "vuelve_si": K("<1>I'm sorry! Let's|go home!|Right now!", "Popuri ahí (pueblo 222)"),
@@ -269,14 +291,6 @@ TARTA_COME = [
     J("<1>Is it too|sweet?", "Elli ahí (casa 61)"),
     C("<2>You ate it. // <1>...Thanks.", "nuestra"),
     K("<1>Was it good? Did|I put too much|wine in it?", "Karen ahí (casa 65)"),
-]
-# En casa de la partera, cuando te dice que esperas un bebé (pueblo 2, 4).
-PARTERA_DICE = [
-    H("<3>A baby...? Our|baby? // <2>I'm so happy...", "María y Elli ahí (pueblo 2, 2 y 6)"),
-    G("<3>......A baby? // <2>......Good.", "María ahí (pueblo 2, 2)"),
-    J("<3>A baby!? // <2>What can I say? // <1>...Wonderful.", "Elli ahí (pueblo 2, 6)"),
-    C("<3>...A kid? // <1>Did you hear|that, Cain?", "Cliff 56, con Cain"),
-    K("<3>A baby!!? // My gosh!|Everybody! We|have a baby!", "Kai 53"),
 ]
 # La nota que deja si no le haces caso (casa 216 a 479), y si hay bebé.
 NOTA = [

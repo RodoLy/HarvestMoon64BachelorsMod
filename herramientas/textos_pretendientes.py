@@ -41,7 +41,7 @@ import types
 from pathlib import Path
 
 from textos_base import C, G, H, J, K, RIVALES, W, di, juego
-from textos_fechas import (CUIDA, CUIDA_ADIOS, FECHAS, MENU_MALO, MENU_TOBILLO, MENU_VUELVE, NOTA, NOTA_BEBE, PARTERA_DICE, PREGUNTAS, SUENOS, TARTA_COME,
+from textos_fechas import (CUIDA, CUIDA_ADIOS, FECHAS, MENU_MALO, MENU_TOBILLO, MENU_VUELVE, NOTA, NOTA_BEBE, PREGUNTAS, SUENOS, TARTA_COME,
                            TARTA_DA)
 
 
@@ -376,14 +376,6 @@ FINAL = {
 # Los hijos. Por número van las frases suyas de cuando tiene uno con su chica; las
 # demás son de lo que dicen las esposas del bebé.
 HIJOS = {
-    # Ella está embarazada: la primera vez que hablas con él.
-    "aviso_ella": [
-        H("<3>What? The|midwife told you|you're pregnant? // <2>I'm really|looking forward|to it.", "Elli 100 y Harris 65"),
-        G("<3>You're|pregnant? Well..|what can I say? // <1>Don't do any|work. I'll do|it.", "Gray 41 y lo que Popuri cuenta de él (Popuri 144)"),
-        J("<3>Ummm... Uhhh...|Pregnant? // No, not me. You,|of course. // <2>What can I say?|I'm a bundle of|nerves.", "Jeff 66 y 69"),
-        C("<3>You're pregnant?|...A kid... // I don't know|what to do.", "Cliff 56"),
-        K("<3>You're pregnant!|My gosh, I'm|already so // nervous!", "Kai 53"),
-    ],
     # La mañana en que nace, contigo en la cama a punto de dar a luz (con ella). Es
     # lo primero que se oye: después entra la partera («Until around 3 p.m.!»).
     "dia": [
@@ -909,7 +901,7 @@ def main():
     grupos += [(f"txt_pide_{n}", t, FILAS) for n, t in PREGUNTAS.items()]
     grupos += [("txt_menu_tobillo", [MENU_TOBILLO], 2), ("txt_menu_malo", [MENU_MALO], 2), ("txt_menu_vuelve", [MENU_VUELVE], 2), ("txt_sueno", SUENOS, FILAS),
                ("txt_cuida", CUIDA, FILAS), ("txt_cuida_adios", CUIDA_ADIOS, FILAS), ("txt_tarta_da", TARTA_DA, FILAS), ("txt_tarta_come", TARTA_COME, FILAS),
-               ("txt_partera", PARTERA_DICE, FILAS), ("txt_nota", NOTA, FILAS), ("txt_nota_bebe", NOTA_BEBE, FILAS)]
+               ("txt_nota", NOTA, FILAS), ("txt_nota_bebe", NOTA_BEBE, FILAS)]
 
     errores, hoja = [], []
     salida = [

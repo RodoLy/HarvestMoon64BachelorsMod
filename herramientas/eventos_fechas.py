@@ -1,7 +1,7 @@
 """Las fechas señaladas de los cinco y lo que solo les pasaba a las chicas: su banco.
 
 Se escriben con las piezas de eventos_corazon.py y van en otro banco, que se carga igual.
-Once por chico; fechas.h dice cuándo sale cada una:
+Trece por chico; fechas.h dice cuándo sale cada una:
   0 cumple      tu cumpleaños: viene a la granja y te trae algo
   1 gracias     Acción de Gracias: lo mismo, con su dulce
   2 pide_fuegos      te invita a ver los fuegos; si dices que sí, sigue la 3
@@ -13,6 +13,8 @@ Once por chico; fechas.h dice cuándo sale cada una:
   8 tobillo     se tuerce el tobillo y le ayudas
   9 malo        trabaja resfriado y le ayudas
   10 vuelve     ya casados: se ha ido de casa y vas a buscarlo
+  11 manana     esperáis un bebé y aún no lo sabéis: te levantas mal
+  12 noticia    y la partera os lo dice, donde a las esposas (pueblo 2, 500 a 504)
 El número de la escena es 3000 + 20 * chico + el de la lista: el juego no llega.
 
 Los fuegos, las bengalas y el amanecer son los del juego (rancho 654, montaña 304 y
@@ -25,8 +27,8 @@ from eventos_corazon import (ANIMACIONES, COMUN, CORAZON_ROJO, E, GOTA, N, NO, O
 from textos_fechas import FECHAS
 
 LECHE, UVAS, NUEZ, PASTEL, BENGALA = 20, 26, 29, 7, 142
-CUMPLE, GRACIAS, PIDE_FUEGOS, FUEGOS, PIDE_ESTRELLAS, ESTRELLAS, PIDE_ALBA, ALBA, TOBILLO, MALO, VUELVE = range(11)
-CUANTAS = 11
+CUMPLE, GRACIAS, PIDE_FUEGOS, FUEGOS, PIDE_ESTRELLAS, ESTRELLAS, PIDE_ALBA, ALBA, TOBILLO, MALO, VUELVE, MANANA, NOTICIA = range(13)
+CUANTAS = 13
 HASTA = {CUMPLE: 17, GRACIAS: 17, PIDE_FUEGOS: 17, PIDE_ESTRELLAS: 17, PIDE_ALBA: 19}
 HARRIS, GRAY, JEFF, CLIFF, KAI = range(5)
 NOCHE = 80  # la luz de las escenas de noche del juego
@@ -293,6 +295,52 @@ def vuelve(k, tu, el, mirando, postura=None):
     return e
 
 
+def manana(k):
+    """Recién levantada, junto a la cama; él ya está en pie y se acerca."""
+    e = Fecha(k, MANANA)
+    e.jugador(*LEVANTADA, S)
+    e.el(-28, -76, S)
+    e.espera(70)
+    e.bocadillo(SUDOR, tuyo=True)
+    e.di("partera_mal")
+    e.mira(O)
+    e.bocadillo(SORPRESA, cuanto=30)
+    e.anda(20, O, 2)
+    e.mira(O)
+    e.tu_miras(E)
+    e.di("partera_vamos")
+    e.hecho()
+    e.funde()
+    return e
+
+
+def noticia(k):
+    """Con las esposas lo ves de lejos, y ella habla con la partera; aquí, en su sitio estás tú."""
+    e = Fecha(k, NOTICIA)
+
+    def partera(n):
+        e(f"INIT_MESSAGE_BOX_TYPE1 0, VILLAGE_2_CUTSCENES_TEXT_INDEX, {n}", "WAIT_MESSAGE_BOX_CLOSED 0", "RESET_MESSAGE_BOX_AVATAR 0")
+    e.jugador(-44, 0, O)
+    e.el(-4, 0, O)
+    e.animal("MIDWIFE", -80, 0, E, 0)
+    e.espera(80)
+    partera(3)
+    e.bocadillo(SORPRESA, tuyo=True)
+    e.tu_miras(E)
+    e.espera(20)
+    e.di("partera_bebe")
+    e.bocadillo(CORAZON_ROJO)
+    e.tu_miras(O)
+    partera(0)
+    e.espera(20)
+    e.amistad(5)
+    e.hecho()
+    e.funde()
+    return e
+
+
+LEVANTADA = (-108, -76)
+
 # Dónde: los sitios de cada uno (fechas.h pone por dónde se entra).
 ESCENAS = [
     trae(HARRIS, CUMPLE, "cumple", TARTA), trae(HARRIS, GRACIAS, "gracias", TARTA),
@@ -327,6 +375,7 @@ ESCENAS = [
     vuelve(JEFF, (48, 64, N, 24), (48, -24), O),
     vuelve(CLIFF, (-140, -128, O, 24), (-228, -128), S, 24),
     vuelve(KAI, (64, -16, O, 20), (-16, -16), N),
+    *(f(k) for k in range(5) for f in (manana, noticia)),
 ]
 
 

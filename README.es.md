@@ -4,7 +4,7 @@
 
 Un mod para **Harvest Moon 64: Recompiled** con el que puedes casarte con los rivales de las chicas: **Harris, Gray, Jeff, Cliff o Kai**. Puedes jugar con el chico, o con la granjera si tienes mi otro mod, [Farm Girl (Back to Nature)](https://github.com/RodoLy/HarvestMoon64FarmGirlMod). Cada uno funciona solo, y también juntos.
 
-Versión 0.7.0 · por RodoLy
+Versión 0.7.1 · por RodoLy
 
 > [!NOTE]
 > **Este mod se hizo con ayuda de IA.** Yo lo dirigí y supervisé cada paso: qué hacer, cómo debía hablar cada personaje, probarlo en mi propia PC y decidir qué se queda. Si no te gusta que se haya hecho con ayuda de IA, no pasa nada: simplemente no lo uses.
@@ -16,10 +16,10 @@ Versión 0.7.0 · por RodoLy
 - **Fechas señaladas:** el que más te aprecia viene en tu cumpleaños y en Acción de Gracias, y te invita a los fuegos artificiales, a la Noche de las Estrellas y al primer amanecer del año. Si iba a venir una de las chicas, va ella primero.
 - **Una vez con cada uno:** un sueño con un niño que conociste de pequeño, un tobillo torcido y el día que trabaja resfriado. Tú eliges cómo ayudarle.
 - **Tiempo para pedírselo:** un rival solo se casa con su chica con 255 de amistad, el máximo. En el juego original es con 200, y puedes volver a eso en las opciones. Tu prometido o tu marido no se casa nunca con ella.
-- **Vida de casados:** está en casa desde la tarde hasta la mañana, en sus días libres y en las fiestas, duerme en tu cama y dice cosas nuevas cada día. Hace la cena en tu cumpleaños, en el aniversario y en el cumpleaños del bebé, hace una tarta en Acción de Gracias, te cuida si caes en cama y va contigo a la partera.
+- **Vida de casados:** está en casa desde la tarde hasta la mañana, en sus días libres y en las fiestas, duerme en tu cama y dice cosas nuevas cada día. Hace la cena en tu cumpleaños, en el aniversario y en el cumpleaños del bebé, hace una tarta en Acción de Gracias y te cuida si caes en cama.
 - **Háblale:** su amistad baja un poco cada día, como la de las esposas. Si baja demasiado, se va de casa y deja una nota; ve a buscarlo para hacer las paces.
 - **Fiestas:** las noches de pareja son con él, y puedes pedirle bailar a cualquiera de los cinco en la Fiesta de las Flores y en la de la Cosecha. Si Claire es la Diosa de las Flores, también puede elegir a uno de ellos.
-- **Hijos:** la granjera se queda embarazada si está casada con un rival. Si se casan dos chicos o dos chicas, la Diosa de la Cosecha les lleva un bebé en adopción, y cada pareja contesta a su manera.
+- **Hijos:** la granjera se queda embarazada si está casada con un rival. Nadie lo sabe hasta la mañana en que se levanta un poco mal y él la lleva a la partera. Si se casan dos chicos o dos chicas, la Diosa de la Cosecha les lleva un bebé en adopción, y cada pareja contesta a su manera.
 - **Frases que encajan:** donde el juego ya tiene una frase que sirve, dice esa. Las nuevas siguen cómo habla él en Harvest Moon 64, con la cara que toca. Los textos están en inglés, como el juego.
 
 ## Instalación

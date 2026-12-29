@@ -93,6 +93,12 @@ u8* getPalettePtrType2(u16 i, u32* p, u8* s) {{ return quien == 0 ? sin_granjera
 #include "textos_pretendientes.h"
 #include "charla_rivales.h"
 #include "festivales.h"
+// Lo de otras partes del mod, que tiene sus propias pruebas.
+static void suenas_con_el(void) {{}}
+static void ya_suenas(void) {{}}
+static void visita_al_enfermo(void) {{}}
+static int se_ha_ido(void) {{ return 0; }}
+static u8 gPlayerBirthdaySeason, anniversarySeason, anniversaryDate, gItemBeingHeld;
 #define CUANTOS(t) ((int)(sizeof(t) / sizeof((t)[0])))
 #define RIVAL_0 HARRIS
 #define ANIM_CARGA 56
@@ -107,7 +113,7 @@ u8* getPalettePtrType2(u16 i, u32* p, u8* s) {{ return quien == 0 ? sin_granjera
 {trozo(mod, "#define ESPERA_BEBE", "// Acostada con su bebé, la granjera")}
 {next(l for l in mod.split(chr(10)) if l.startswith("static const u16 bancoTextoRival"))}
 {trozo(mod, "// Las palabras de la adopción", "// --- Noches de pareja: cuándo")}
-{trozo(mod, "static u8 charlasCasado;", "static const TextoPret* texto_del_mod")}
+{trozo(mod, "static u8 charlasCasado;", '#include "corazon.h"')}
 static int cargadas, ultima; static u32 falla;
 #define EXIGE(x) do {{ if (!(x)) {{ if (falla++ < 12) printf("MAL línea %d: %s | marido %d quien %d opcion %d casa %d fiesta %d dia %d h%d cuenta %d\\n", __LINE__, #x, gWife, quien, opcion, plan, fiesta, dia, gHour, gWifePregnancyCounter); }} }} while (0)
 #define DICE(n) (texto_de_adopcion(HOUSE_CUTSCENES_TEXT_INDEX, n) ? texto_de_adopcion(HOUSE_CUTSCENES_TEXT_INDEX, n) : texto_de_hijos(HOUSE_CUTSCENES_TEXT_INDEX, n))
@@ -160,10 +166,12 @@ int main(void) {{
       EXIGE(embarazada() == ella && adoptan() == !ella);
       // Le hablas una vez, por la mañana; una de cada tres su frase del juego vale también de casado.
       gHour = 10; {{
-        int esperaba = vida[WIFE_PREGNANT], avisado = habla[AVISADO]; u16 mensaje = dia % 3 ? vale_casado[k][0] : 999;
+        int esperaba = vida[WIFE_PREGNANT];
+        if (esperaba && ella && gWifePregnancyCounter == 9) {{ EXIGE(!habla[AVISADO]); avisos++; habla[AVISADO] = 1; }} // la partera, esa mañana (prueba_casados.py)
+        int avisado = habla[AVISADO]; u16 mensaje = dia % 3 ? vale_casado[k][0] : 999;
         const TextoPret* t = frase_de_casado(k, mensaje);
-        if (esperaba && !avisado && ella) {{ avisos++; EXIGE(t == &txt_hijo_aviso_ella[k]); }}
-        else {{ EXIGE(t != &txt_hijo_aviso_ella[k]); EXIGE(t != NULL || dia % 3); }}
+        EXIGE(t != NULL || dia % 3);
+        for (int i = 0; i < cuantas_hijos_espera[k]; i++) EXIGE(t != &txt_hijos_espera[k][i] || (esperaba && avisado && ella)); // antes no lo sabe
         delJuego += t == NULL;
         if (t != NULL) {{ visto(t, vistas, &nv); iguales = t == antes ? iguales + 1 : 0; EXIGE(iguales < 2); antes = t; }}
       }}

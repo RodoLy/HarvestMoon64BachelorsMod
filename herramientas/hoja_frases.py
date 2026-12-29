@@ -22,7 +22,6 @@ SECCIONES = {
     },
     "Casados": {"txt_casado": "En casa"},
     "Hijos": {
-        "txt_hijo_aviso_ella": "Ella embarazada: la primera vez que hablas con él",
         "txt_hijos_espera": "Esperando al bebé",
         "txt_hijo_adopta": "La Diosa os pide que lo cuidéis: lo que contesta",
         "txt_hijo_dia": "El día que nace, con ella en la cama",
@@ -144,7 +143,8 @@ FECHAS_TITULOS = (
      (("?", "Te lo encuentras"), ("a", "Le mandas a la cama"), ("b", "Le ayudas"), ("gracias", "Al final"))),
     ("tarta", "Casados: cena de Acción de Gracias", "En la cocina, el 10 de invierno.", (("txt_tarta_da", "Te la da"), ("txt_tarta_come", "Después"))),
     ("cuida", "Casados: te cuida si caes en cama", "", (("txt_cuida", "Con la sopa"), ("txt_cuida_adios", "Al dejarte dormir"))),
-    ("partera", "Casados: la visita a la partera", "Cuando te dice que esperas un bebé (jugando como Claire).", (("txt_partera", "Lo que contesta él"),)),
+    ("partera", "Casados: te levantas mal y vais a la partera", "Al noveno día de esperar un bebé (jugando como Claire). Antes no lo sabe nadie.",
+     (("mal", "Al levantarte, sin cara"), ("vamos", "Lo que dice él"), ("bebe", "Cuando os lo dice la partera"))),
     ("se_va", "Casados: se va de casa y vas a buscarlo", "Solo si dejas de hacerle caso y la amistad baja de 100. Eliges: «Let’s go home» o «I’ll come later».",
      (("txt_nota", "La nota que deja"), ("txt_nota_bebe", "La nota, si hay bebé"), ("?", "Lo encuentras"), ("pena", "Te lo cuenta"), ("si", "«Let’s go home»"), ("no", "«I’ll come later»"))),
 )
@@ -269,7 +269,7 @@ for q in RIVALES:
             t += [tarjeta(titulo + (f", frase {i + 1}" if len(g) > 1 else ""), *f) for i, f in enumerate(g)]
         t.append("</div>")
     faltan = set(grupos) - vistas - {"vale", "txt_boda", "txt_hijo_adoptado", "txt_cosecha"}
-    faltan = {n for n in faltan if not n.startswith(("txt_corazon", "txt_fechas", "txt_tarta", "txt_cuida", "txt_partera", "txt_nota", "txt_menu", "txt_pide", "txt_sueno"))}
+    faltan = {n for n in faltan if not n.startswith(("txt_corazon", "txt_fechas", "txt_tarta", "txt_cuida", "txt_nota", "txt_menu", "txt_pide", "txt_sueno"))}
     if faltan:
         sys.exit(f"sin título: {sorted(faltan)}")
     cuerpo.append("".join(t) + "</article>")

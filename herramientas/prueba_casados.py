@@ -13,7 +13,7 @@ import prueba_corazon as c  # noqa: E402
 import prueba_juego as p  # noqa: E402
 import textos_fechas as t  # noqa: E402
 
-CASA, COCINA, PUEBLO_2 = p.CASA, p.COCINA, p.PUEBLO_2
+CASA, COCINA = p.CASA, p.COCINA
 SE_FUE, AVISADO = 217, 500
 SUYO = [(20, 13), (79, 10), (89, 10), (69, 10), (c.CELLAR, 10)]
 
@@ -108,42 +108,69 @@ def cuida(k, amistad=150):
 
 
 def partera(k):
+    """No dice nada hasta que lo sabéis; el noveno día te levantas mal, vais y os lo dice."""
     def juega():
         j = casa(k, 200, espera=True)
-        foto = c.con_fotos(j, f"partera_{p.RIVALES[k]}")
+        # El diario de prueba trae el embarazo muy avanzado y sin saberlo: se arregla solo al despertar.
+        assert bool(j.llama("checkSpecialDialogueBit", AVISADO)) == (not c.CHICO)
+        j.llama("clearSpecialDialogueBit", AVISADO)
+        # Hasta entonces, nada: varios días y todas sus frases.
+        for cuenta in (0, 4, 8):
+            j.p8("gWifePregnancyCounter", cuenta)
+            n = len(j.dichos)
+            for hora in range(7, 24):
+                p.ve(j, CASA, hora)
+                p.sigue(j, p.libre, "la casa")
+                if j.u16("npcs", 0x28 * (6 + k) + 0x26) & 4:
+                    p.habla(j, j.u16("npcs", 0x28 * (6 + k) + 0x18))
+                    p.sigue(j, lambda j: p.libre(j) and p.tranquilo(j), "que hable", 3000)
+            assert len(j.dichos) >= n + 6, len(j.dichos) - n
+            calla(j, n)
+        # El noveno día, si llueve, tampoco.
         j.p8("gWifePregnancyCounter", 8)
-        j.p8("npcAffection", 200, p.MIDWIFE)
-        p.acuesta(j)
-        p.sigue(j, p.libre, "el noveno día")
-        assert j.u8("gWifePregnancyCounter") == 9
-        j.p8("gWeather", 1)
+        n = manana(j, LLUVIA)
+        assert j.escena is None and j.u8("gWifePregnancyCounter") == 9
+        calla(j, n)
         antes = j.u8("npcAffection", 6 + k)
-        p.ve(j, PUEBLO_2, 10)
+        foto = c.con_fotos(j, f"partera_{p.RIVALES[k]}")
         if c.CHICO:  # con el chico viene la Diosa: nadie se lo dice
-            p.sigue(j, p.libre, "el pueblo", 900)
+            manana(j, SOL)
             assert j.escena is None
             return "nada"
-        p.sigue(j, lambda j: j.escena == 501, "la partera", 900)
+        escenas = []
+        n = manana(j, SOL, lambda j: (escenas.append(j.escena), foto and foto(j)), CADA())
+        assert [e for i, e in enumerate(escenas) if e and e != escenas[i - 1]] == [3011 + 20 * k, 3012 + 20 * k], set(escenas)
+        dice(j, n, *(t.FECHAS[p.RIVALES[k].capitalize()][f"partera_{q}"] for q in ("mal", "vamos", "bebe")))
+        todo = " ".join(d[4] for d in j.dichos[n:]).replace("\n", " ")
+        assert todo.index("look" if k != 1 else "pale") < todo.index("it seems you got") < todo.index("Congratulations"), todo
         igual(j, k)
-        listo = lambda j: p.tranquilo(j) and p.espera_que_le_hablen(j) is not None
-        p.sigue(j, listo, "que espere", 900, siempre=foto, cada=CADA())
-        n = len(j.dichos)
-        al_lado(j, 37, foto)
-        p.sigue(j, listo, "que te lo diga", 3000, siempre=foto, cada=CADA())
-        dice(j, n, t.PARTERA_DICE[k])
-        assert "it seems you got" in " ".join(d[4] for d in j.dichos[n:]).replace("\n", " ")
-        igual(j, k)
-        assert j.u8("npcAffection", 6 + k) == antes + 5, (antes, j.u8("npcAffection", 6 + k))
+        assert (j.u8("gHour"), j.u8("gWifePregnancyCounter"), j.u8("gBaseMapIndex")) == (9, 10, 87), (j.u8("gHour"), j.u8("gWifePregnancyCounter"), j.u8("gBaseMapIndex"))
+        assert j.u8("npcAffection", 6 + k) == antes + 4, (antes, j.u8("npcAffection", 6 + k))  # y uno menos cada día
         assert j.llama("checkSpecialDialogueBit", AVISADO)
-        n = len(j.dichos)
-        al_lado(j, 37, foto)  # después, sus frases de cada día
-        p.sigue(j, listo, "hablarle otra vez", 3000, siempre=foto, cada=CADA())
-        assert len(j.dichos) > n
-        p.ve(j, PUEBLO_2, 11)
-        p.sigue(j, p.libre, "volver", 1500)
+        # Una vez, y ya habla de ello.
+        n = manana(j, SOL)
         assert j.escena is None
-        return j.dichos[-1][4][:50].replace("\n", " ")
+        return "os lo dice"
     return juega
+
+
+SOL, LLUVIA = 1, 2
+
+
+def calla(j, n):
+    todo = " ".join(d[4] for d in j.dichos[n:]).lower().replace("\n", " ")
+    assert not re.search(r"baby|pregnan|midwife|mouth to feed|child|a kid|the kid|father", todo), todo
+
+
+def manana(j, tiempo, siempre=None, cada=12):
+    j.p8("gForecast", tiempo)
+    n = len(j.dichos)
+    dia = j.u8("gDayOfMonth")
+    p.acuesta(j)
+    p.sigue(j, lambda j: j.u8("gDayOfMonth") != dia, "otro día", 6000)
+    assert j.u8("gWeather") == tiempo, j.u8("gWeather")
+    p.sigue(j, lambda j: p.libre(j) and p.tranquilo(j), "la mañana", 12000, siempre=siempre, cada=cada)
+    return n
 
 
 def lee_la_nota(j):

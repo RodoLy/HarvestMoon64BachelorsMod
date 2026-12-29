@@ -5,7 +5,8 @@
 // año, con la amistad que pide el juego. Viene uno, el que más te aprecia, y si alguna
 // chica tenía que venir a esa hora, va ella primero. Una vez con cada uno: se tuerce el
 // tobillo, trabaja resfriado y sueñas con él. Y una de casados: se ha ido de casa y vas a
-// buscarlo a su sitio de siempre.
+// buscarlo a su sitio de siempre. Y si esperáis un bebé y quien juega es ella, la mañana en
+// que se entera: se despierta mal y van los dos a ver a la partera.
 //
 // Las escenas (herramientas/eventos_fechas.py) van en otro banco, banco_fechas, y se
 // numeran 3000 + 20 * chico + la que sea: se carga el banco de siempre con un número del
@@ -14,7 +15,7 @@
 #define FECHA_0 3000
 #define FECHA(k, n) (FECHA_0 + 20 * (k) + (n))
 
-enum { CUMPLE, GRACIAS, PIDE_FUEGOS, FUEGOS, PIDE_ESTRELLAS, ESTRELLAS, PIDE_ALBA, ALBA, TOBILLO, MALO, VUELVE, FECHAS };
+enum { CUMPLE, GRACIAS, PIDE_FUEGOS, FUEGOS, PIDE_ESTRELLAS, ESTRELLAS, PIDE_ALBA, ALBA, TOBILLO, MALO, VUELVE, MANANA, NOTICIA, FECHAS };
 
 // lifeEventBits, detrás de los cinco sucesos de cada uno.
 #define VISTO_SUENO 5
@@ -144,6 +145,14 @@ static void empezar_fecha(u16 escena) {
     }
 }
 
+// Desde el noveno día, como a las esposas (setVillage2Cutscenes), al levantarse con buen
+// tiempo. Hasta entonces no lo sabe nadie; si ese día no puede ser, a la mañana siguiente.
+static int se_despierta_mal(void) {
+    return embarazada() && checkLifeEventBit(WIFE_PREGNANT) && !checkLifeEventBit(HAVE_BABY) && !checkSpecialDialogueBit(AVISADO) &&
+           gWifePregnancyCounter >= 9 && gWifePregnancyCounter < ESPERA_BEBE && gBaseMapIndex == HOUSE && checkDailyEventBit(DEFAULT_MORNING) &&
+           gWeather == SUNNY && !checkDailyEventBit(FESTIVAL) && !checkDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD);
+}
+
 // Al entrar donde está. Si le dices que no, se queda allí hasta que te vayas.
 static void vas_a_buscarlo(void) {
     const Apuro* a = &suSitio[gWife - RIVAL_0];
@@ -174,6 +183,18 @@ static void acaba_fecha(u16 escena) {
         case ESTRELLAS:
         case ALBA:
             setMainLoopCallbackFunctionIndex(END_OF_FESTIVAL_DAY_1);
+            break;
+        case MANANA:
+            eventoPendiente = escena + 1;
+            gHour = 8;
+            setSpawnPoint(VILLAGE_2_SPAWN_POINT_1);
+            setMainLoopCallbackFunctionIndex(MAP_LOAD);
+            break;
+        case NOTICIA: // y de vuelta en casa, con el día por delante
+            setSpecialDialogueBit(AVISADO);
+            gHour = 9;
+            setSpawnPoint(HOUSE_SPAWN_POINT_1);
+            setMainLoopCallbackFunctionIndex(MAP_LOAD);
             break;
         case TOBILLO:
         case MALO: // se ha hecho tarde

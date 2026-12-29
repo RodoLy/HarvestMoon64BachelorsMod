@@ -154,6 +154,11 @@ void pret_evento_al_llegar(void) {
         vas_a_buscarlo();
         return;
     }
+    if (se_despierta_mal()) {
+        clearDailyEventBit(EAT_BREAKFAST); // hoy no desayuna
+        empezar_fecha(FECHA(gWife - RIVAL_0, MANANA));
+        return;
+    }
     if (!con_corazon() || checkDailyEventBit(YA_HOY)) {
         return;
     }

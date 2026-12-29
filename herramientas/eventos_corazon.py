@@ -764,7 +764,10 @@ def escribe(escenas, cuantas, todos, comun, segmentos=()):
     decomp, salida_, simbolos = sys.argv[1:4]
     assert sorted((e.k, e.n) for e in escenas) == [(k, n) for k in range(5) for n in range(cuantas)]
     reparto = "".join(f"    BRANCH_U16_VAR_WITHIN_RANGE {e.numero()}, {e.numero()}, gCutsceneIndex, .{e.nombre}\n" for e in escenas)
-    texto = CABECERA.replace("eventos_corazon", Path(sys.argv[0]).stem) + reparto + comun + "".join(e.texto() for e in escenas)
+    # El reparto y lo común van en medio: los saltos solo alcanzan 32 KB.
+    m = len(escenas) // 2
+    antes, luego = ("".join(e.texto() for e in es) for es in (escenas[:m], escenas[m:]))
+    texto = CABECERA.replace("eventos_corazon", Path(sys.argv[0]).stem) + "    EXECUTE_SUBROUTINE .reparto\n\n" + antes + ".reparto:\n" + reparto + comun + luego
     for quien, dichos in todos.items():  # que no sobre ninguna frase
         usados = {int(n) for n in re.findall(rf"{quien.upper()}_TEXT_INDEX, (\d+)$", texto, re.M)}
         sobran = [t for i, t in enumerate(dichos) if i not in usados]

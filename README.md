@@ -4,7 +4,7 @@
 
 A mod for **Harvest Moon 64: Recompiled** that lets you marry the girls' rivals: **Harris, Gray, Jeff, Cliff or Kai**. You can play as the boy, or as the farm girl with my other mod, [Farm Girl (Back to Nature)](https://github.com/RodoLy/HarvestMoon64FarmGirlMod). Each one works alone, and they work together.
 
-Version 0.7.0 · by RodoLy
+Version 0.7.1 · by RodoLy
 
 > [!NOTE]
 > **This mod was made with the help of AI.** I directed it and supervised every step: what to do, how each character should talk, testing it on my own PC and deciding what stays. If you don't like that it was made with AI's help, that's fine: just don't use it.
@@ -16,10 +16,10 @@ Version 0.7.0 · by RodoLy
 - **Special days:** the one who likes you most comes on your birthday and on Thanksgiving, and invites you to the fireworks, the Star Night and the first sunrise of the year. If one of the girls was going to come, she goes first.
 - **Once with each boy:** a dream about a boy you met as a child, a twisted ankle and the day he works with a cold. You choose how to help him.
 - **Time to propose:** a rival marries his own girl only at 255 friendship, the maximum. In the original game it is 200, and you can go back to that in the options. Your fiancé or husband never marries her.
-- **Married life:** he is home from evening to morning, on his days off and on festival days, sleeps in your bed and says new things every day. He makes dinner on your birthday, on your anniversary and on the baby's birthday, bakes a cake on Thanksgiving, takes care of you when you are sick in bed and goes with you to the midwife.
+- **Married life:** he is home from evening to morning, on his days off and on festival days, sleeps in your bed and says new things every day. He makes dinner on your birthday, on your anniversary and on the baby's birthday, bakes a cake on Thanksgiving and takes care of you when you are sick in bed.
 - **Talk to him:** his friendship goes down a little every day, as with the wives. If it gets too low he leaves home and writes a note; go and find him to make up.
 - **Festivals:** the couple nights are with him, and you can ask any of the five to dance at the Flower Festival and the Harvest Festival. If Claire is the Goddess of the Flower Festival, she can choose one of them too.
-- **Children:** the farm girl gets pregnant when she is married to a rival. When two boys or two girls are married, the Harvest Goddess brings them a baby to adopt, and each partner answers in their own way.
+- **Children:** the farm girl gets pregnant when she is married to a rival. Nobody knows until the morning she wakes up feeling a little sick and he takes her to the midwife. When two boys or two girls are married, the Harvest Goddess brings them a baby to adopt, and each partner answers in their own way.
 - **Lines that fit:** where the game already has a line that works, he says that one. The new ones follow how he talks in Harvest Moon 64, with the matching face.
 
 ## Installation
