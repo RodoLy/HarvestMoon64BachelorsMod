@@ -17,6 +17,7 @@
 #define EVENTO_0 540
 #define EVENTO(k, n) (EVENTO_0 + 10 * (k) + (n))
 #define VISTO_0 384 // lifeEventBits: el juego llega al 217; van en el diario
+#define YA_HOY 400  // dailyEventBits: el juego llega al 95 y los borra cada mañana y al cargar
 #define AMISTAD_ENFERMO 120
 #define PREGUNTA_VISITA 293 // la de Elli, y su «OK / I'm busy»: las abre el diálogo 14 de las visitas
 #define MENU_VISITA 149
@@ -57,7 +58,6 @@ static const u8 sitioSalida[5] = { TOP_OF_MOUNTAIN_1_SPAWN_POINT_1, RANCH_SPAWN_
 static u16 eventoPendiente; // la segunda parte de la salida: sale al cargar el sitio
 static u16 eventoAcabado;
 static u8 diceQueSi;
-static u8 diaUltimo;        // uno al día (del 1 al 30; con 0, ninguno)
 static u8 visitaEnfermo;    // 1 + el que viene
 
 static int es_evento(u16 escena) {
@@ -109,7 +109,7 @@ void pret_evento_al_llegar(void) {
         empezar_evento(escena);
         return;
     }
-    if (!con_corazon() || diaUltimo == gDayOfMonth || checkDailyEventBit(FESTIVAL) || checkDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD)) {
+    if (!con_corazon() || checkDailyEventBit(YA_HOY) || checkDailyEventBit(FESTIVAL) || checkDailyEventBit(FESTIVAL_DAY_CUTSCENE_GUARD)) {
         return;
     }
     for (k = 0; k < 5; k++) {
@@ -125,7 +125,7 @@ void pret_evento_al_llegar(void) {
         }
     }
     if (elegido >= 0) {
-        diaUltimo = gDayOfMonth;
+        setDailyEventBit(YA_HOY);
         empezar_evento(EVENTO(elegido, numero));
     }
 }

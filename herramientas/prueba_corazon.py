@@ -172,9 +172,19 @@ def no_sale(que):
     return juega
 
 
+def al_cargar_otra_vez():
+    """El límite de uno al día se olvida al volver a cargar la partida."""
+    j = otro_hoy(prepara(0, 0, 100, 1))
+    j.llama("resetDailyBits")  # lo hace el juego al cargar y cada mañana
+    p.ve(j, FARM, 13)
+    p.sigue(j, lambda j: j.escena == 580, "el de Kai", 300)
+    return "sale"
+
+
 CASOS = {f"{NOMBRES[n]}{r or ''}_{p.RIVALES[k]}": suceso(k, n, r) for n in range(5) for k in range(5) for r in ((0, 1) if n in (2, 3) else (0,))}
 CASOS.update({f"enfermo_{p.RIVALES[k]}": enfermo(k) for k in range(5)})
 CASOS["enfermo_ella"] = enfermo(0, 135)
+CASOS["al cargar otra vez"] = al_cargar_otra_vez
 CASOS.update({f"no: {q}": no_sale(q) for q in NO_SALE})
 
 
