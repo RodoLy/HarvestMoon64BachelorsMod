@@ -21,7 +21,7 @@ Version 0.7.2 · by RodoLy
 
 ## Features
 
-- **Courting:** talk to a rival to see his friendship heart. At 201 (the pink heart) Rick sells the blue feather. Give it to him and the wedding is on Sunday.
+- **Courting:** talk to a rival to see his friendship heart. At 201 (the pink heart), and once your house has the kitchen, Rick sells the blue feather for 980 G. Give it to him and the wedding is on Sunday. As in the original game, Rick only sells it while you are single, and a rival who has already married his girl or left town is no longer available. You don't need to see his heart events.
 - **Heart events:** five scenes with each boy while you are single, in order as his friendship grows: a gift at your farm, a visit to his favorite place, something he tells nobody, an evening out and what he feels. He comes to your farm the way visitors do in the original: he waits in front of your house until you talk to him. When he tells you he likes you, you can say yes or no; each one does it in his own place, like the girls: Gray at the ranch, Jeff as you leave the bakery, Cliff on the mountain, Kai at the vineyard and Harris at your farm, with a letter. If you get sick and he likes you more than any girl does, he comes to take care of you.
 - **Special days:** the one who likes you most comes on your birthday and on Thanksgiving, and invites you to the fireworks, the Star Night and the first sunrise of the year. If one of the girls was going to come, she goes first.
 - **Once with each boy:** a dream about a boy you met as a child, a twisted ankle and the day he works with a cold. You choose how to help him.

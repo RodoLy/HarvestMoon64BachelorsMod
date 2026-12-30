@@ -21,7 +21,7 @@ Versión 0.7.2 · por RodoLy
 
 ## Qué hace
 
-- **Noviazgo:** habla con un rival para ver su corazón de amistad. Con 201 (el corazón rosa), Rick vende la pluma azul. Dásela y la boda es el domingo.
+- **Noviazgo:** habla con un rival para ver su corazón de amistad. Con 201 (el corazón rosa) y la cocina ya hecha en tu casa, Rick vende la pluma azul por 980 G. Dásela y la boda es el domingo. Como en el juego original, Rick solo la vende si no estás casado ni comprometido, y un rival que ya se casó con su chica o se fue del pueblo deja de estar disponible. No hace falta ver sus eventos de corazón.
 - **Sucesos de corazón:** cinco escenas con cada chico mientras no estás casado ni prometido, en orden según sube su amistad: un regalo en tu granja, su sitio favorito, algo que no cuenta a nadie, una salida de noche y lo que siente. A tu granja viene como las visitas del original: espera delante de tu casa hasta que le hablas. Cuando te dice que le gustas, puedes contestarle que sí o que no; cada uno lo hace en su sitio, como las chicas: Gray en el rancho, Jeff cuando sales de la panadería, Cliff en la montaña, Kai en el viñedo y Harris en tu granja, con una carta. Si caes enfermo y te aprecia más que ninguna chica, viene a cuidarte.
 - **Fechas señaladas:** el que más te aprecia viene en tu cumpleaños y en Acción de Gracias, y te invita a los fuegos artificiales, a la Noche de las Estrellas y al primer amanecer del año. Si iba a venir una de las chicas, va ella primero.
 - **Una vez con cada uno:** un sueño con un niño que conociste de pequeño, un tobillo torcido y el día que trabaja resfriado. Tú eliges cómo ayudarle.
