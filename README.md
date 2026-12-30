@@ -4,7 +4,7 @@
 
 A mod for **Harvest Moon 64: Recompiled** that lets you marry the girls' rivals: **Harris, Gray, Jeff, Cliff or Kai**. You can play as the boy, or as the farm girl with my other mod, [Farm Girl (Back to Nature)](https://github.com/RodoLy/HarvestMoon64FarmGirlMod). Each one works alone, and they work together.
 
-Version 0.7.2 · by RodoLy
+Version 0.8.0 · by RodoLy
 
 > [!NOTE]
 > **About AI.** I had help from AI to make this mod, but AI didn't do it all. The idea and the decisions are mine, and I supervised all the work: I went over how each character talks, asked for changes when something didn't feel right, and tested the mod in the game on my own PC. Whenever the game already had a line that fit, I kept that line.
@@ -80,9 +80,9 @@ You need Harvest Moon 64: Recompiled 1.0.0 or newer. The same `.nrm` file is for
 
 1. Get `hm64_pretendientes.nrm` from [Releases](https://github.com/RodoLy/HarvestMoon64BachelorsMod/releases), or [build it](#building).
 2. In the game, open **Mods**, click **Install Mods** and choose the file.
-3. Make sure **Bachelors** is enabled, and load your save.
+3. Make sure **Bachelors** is enabled, and start a new game. Saves started without the mod stay as the original game.
 
-If you marry a rival, keep the mod enabled for that save: the original game doesn't know him as a husband.
+If you marry a rival, keep the mod enabled for that save: the original game doesn't know him as a husband. Without the mod the save still works, but you are married to someone who is never home. Enable the mod again and he comes back.
 
 **Options, in the Mods menu:**
 

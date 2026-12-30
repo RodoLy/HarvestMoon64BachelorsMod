@@ -49,6 +49,7 @@
 #include "game/cutsceneCompletionFlags.h"
 #include "mainLoop.h"
 #include "buffers/buffers.h"
+#include "buffers/sramBuffer.h"
 #include "assetIndices/cutscenes.h"
 #include "assetIndices/entities.h"
 #include "assetIndices/maps.h"
@@ -124,8 +125,61 @@ static void copiar(u8* dst, const u8* src, u32 n) {
     }
 }
 
+// --- Solo en las partidas empezadas con el mod --------------------------------
+//
+// El mod solo hace algo en las partidas que se empezaron con él puesto; en las demás
+// queda el juego original. La marca va en el diario, en un hueco que el juego no usa
+// (SramBuffer.padding_118) y que entra en la suma de control. El mod de la granjera
+// tiene la suya en el mismo hueco, en 0x2F0.
+#define MARCA_SITIO 0x2F8
+#define MARCA 0x42 // 'B'
+#define MARCA_VERSION 1
+
+#define VISTO_0 384   // lifeEventBits: el juego llega al 217; los sucesos vistos, 8 por chico (corazon.h)
+#define VISTO_FIN (VISTO_0 + 8 * 5)
+
+static u8 partidaDelMod;
+
 static int es_rival(u8 npc) {
-    return npc >= RIVAL_0 && npc < RIVAL_0 + 5;
+    return partidaDelMod && npc >= RIVAL_0 && npc < RIVAL_0 + 5;
+}
+
+RECOMP_HOOK("initializeNewGameState")
+void pret_partida_nueva(void) {
+    partidaDelMod = 1;
+}
+
+RECOMP_HOOK("saveGameToSram")
+void pret_guardar(void) {
+    u8* partida = (u8*)SRAM_BUFFER;
+
+    if (partidaDelMod) {
+        partida[MARCA_SITIO] = MARCA;
+        partida[MARCA_SITIO + 1] = MARCA_VERSION;
+    }
+}
+
+// Las partidas de antes de la 0.8.0 no tienen marca: siguen con el mod las que ya lo
+// habían usado, es decir, con un rival de pareja o con algún suceso de los chicos visto.
+static int ya_usaba_el_mod(void) {
+    int i;
+
+    if (gWife >= RIVAL_0 && gWife < RIVAL_0 + 5) {
+        return 1;
+    }
+    for (i = VISTO_0; i < VISTO_FIN; i++) {
+        if (checkLifeEventBit(i)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+RECOMP_HOOK_RETURN("loadGameFromSram")
+void pret_cargar(void) {
+    u8* partida = (u8*)SRAM_BUFFER;
+
+    partidaDelMod = partida[MARCA_SITIO] == MARCA || ya_usaba_el_mod();
 }
 
 static int casado_con_rival(void) {
@@ -189,7 +243,7 @@ RECOMP_PATCH bool checkBacheloretteReadyForMarriage(void) {
             result = TRUE;
         }
     }
-    for (i = RIVAL_0; i < RIVAL_0 + 5; i++) {
+    for (i = RIVAL_0; partidaDelMod && i < RIVAL_0 + 5; i++) {
         if (npcAffection[i] >= AMISTAD_PEDIDA && !rival_casado_con_su_chica(i) && rival_en_el_pueblo(i)) {
             result = TRUE;
         }
@@ -253,7 +307,7 @@ void pret_dia_antes(void) {
     for (k = 0; k < 5; k++) {
         u8 rival = RIVAL_0 + k;
         amistadBajada[k] = 0;
-        if (npcAffection[rival] < AMISTAD_BODA_RIVAL_ORIGINAL) {
+        if (!partidaDelMod || npcAffection[rival] < AMISTAD_BODA_RIVAL_ORIGINAL) {
             continue;
         }
         if ((suyo && gWife == rival) || npcAffection[rival] < minimo) {
@@ -315,7 +369,7 @@ static void visita_al_enfermo(void);
 RECOMP_HOOK_RETURN("loadCutscene")
 void pret_escena_cargada(void) {
     escenasCargadas++;
-    if (preparar_corazon()) {
+    if (!partidaDelMod || preparar_corazon()) {
         return;
     }
     if (boda_con_el()) {
@@ -969,7 +1023,7 @@ static int juega_la_granjera(void) {
 }
 
 static int casada_con_chica(void) {
-    return gWife <= KAREN && checkLifeEventBit(MARRIED) && juega_la_granjera();
+    return partidaDelMod && gWife <= KAREN && checkLifeEventBit(MARRIED) && juega_la_granjera();
 }
 
 // Opción «Having a baby»: 0 según la pareja, 1 embarazo, 2 la Diosa. El chico con
@@ -1635,9 +1689,13 @@ static const TextoPret* frase_de_casado(int k, u16 mensaje) {
 #include "corazon.h"
 
 static const TextoPret* texto_del_mod(u16 banco, u16 mensaje) {
-    const TextoPret* deCorazon = texto_de_corazon(banco, mensaje);
+    const TextoPret* deCorazon;
     int k;
 
+    if (!partidaDelMod) {
+        return NULL;
+    }
+    deCorazon = texto_de_corazon(banco, mensaje);
     if (deCorazon != NULL) {
         return deCorazon;
     }
@@ -1734,7 +1792,7 @@ void pret_texto_antes(u16 messageBoxIndex, u16 textAddressesIndex, u16 textIndex
 
     // Corazón: texto de un rival en la caja de las conversaciones (la 0),
     // fuera de las escenas.
-    if (messageBoxIndex != 0 || (gCutsceneFlags & CUTSCENE_ACTIVE)) {
+    if (!partidaDelMod || messageBoxIndex != 0 || (gCutsceneFlags & CUTSCENE_ACTIVE)) {
         return;
     }
     for (k = 0; k < 5; k++) {

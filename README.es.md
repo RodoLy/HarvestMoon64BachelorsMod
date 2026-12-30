@@ -4,7 +4,7 @@
 
 Un mod para **Harvest Moon 64: Recompiled** con el que puedes casarte con los rivales de las chicas: **Harris, Gray, Jeff, Cliff o Kai**. Puedes jugar con el chico, o con la granjera si tienes mi otro mod, [Farm Girl (Back to Nature)](https://github.com/RodoLy/HarvestMoon64FarmGirlMod). Cada uno funciona solo, y también juntos.
 
-Versión 0.7.2 · por RodoLy
+Versión 0.8.0 · por RodoLy
 
 > [!NOTE]
 > **Sobre la IA.** Para hacer este mod me ayudé de la IA, pero no lo hizo todo ella. La idea y las decisiones son mías, y supervisé todo el trabajo: revisé cómo habla cada personaje, pedí cambios cuando algo no me convencía y probé el mod en el juego, en mi propia PC. Cuando el juego ya tenía una frase que encajaba, dejé esa.
@@ -80,9 +80,9 @@ Necesitas Harvest Moon 64: Recompiled 1.0.0 o posterior. El mismo archivo `.nrm`
 
 1. Consigue `hm64_pretendientes.nrm` en [Releases](https://github.com/RodoLy/HarvestMoon64BachelorsMod/releases) o [compílalo](#compilar).
 2. En el juego, abre **Mods**, pulsa **Install Mods** y elige el archivo.
-3. Comprueba que **Bachelors** está activado y carga tu partida.
+3. Comprueba que **Bachelors** está activado y empieza una partida nueva. Las partidas empezadas sin el mod siguen como en el juego original.
 
-Si te casas con un rival, deja el mod activado para esa partida: el juego original no lo conoce como marido.
+Si te casas con un rival, deja el mod activado para esa partida: el juego original no lo conoce como marido. Sin el mod la partida sigue funcionando, pero estás casado con alguien que nunca está en casa. Si lo activas otra vez, vuelve.
 
 **Opciones, en el menú de mods:**
 

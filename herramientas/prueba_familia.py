@@ -82,6 +82,7 @@ static u32 semilla = 1;
 int getRandomNumberInRange(int a, int b) {{ semilla = semilla * 1103515245 + 12345; return a + (semilla >> 16) % (b - a + 1); }}
 // Quién juega: 0 el chico sin el mod de la granjera, 1 el chico con él, 2 ella, 3 ella con una paleta suya por dar.
 static int quien, opcion;
+static const u8 partidaDelMod = 1;
 u32 recomp_get_config_u32(const char* n) {{ if (strcmp(n, "hijos")) abort(); return opcion; }}
 #define GRANJERA_PALETTE_SLOT 0
 static int granjera_palette_sprite = -1, granjera_es_chica, gGraphicsBufferIndex;

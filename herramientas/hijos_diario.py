@@ -71,6 +71,7 @@ def main(entrada, salida, diario="4", marido="", cuna="", cuando="", callado=Fal
     if quien in CHICAS.values():
         bit(s, HABLADO, MARRIED_WIFE_DIALOGUE, 1)
         bit(s, HABLADO, CASADO_CON[quien], 1)
+    s[0x2F8:0x2FA] = 0x42, 1  # empezada con el mod (MARCA, pretendientes.c)
     struct.pack_into(">H", s, BLOQUE - 2, suma(s))
     datos[d * BLOQUE:(d + 1) * BLOQUE] = s
     open(salida, "wb").write(datos)

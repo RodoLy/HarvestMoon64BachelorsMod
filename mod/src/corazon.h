@@ -23,7 +23,6 @@
 
 #define EVENTO_0 540
 #define EVENTO(k, n) (EVENTO_0 + 10 * (k) + (n))
-#define VISTO_0 384 // lifeEventBits: el juego llega al 217; van en el diario
 #define YA_HOY 400  // dailyEventBits: el juego llega al 95 y los borra cada mañana y al cargar
 #define AMISTAD_ENFERMO 120
 #define PREGUNTA_VISITA 293 // la de Elli, y su «OK / I'm busy»: las abre el diálogo 14 de las visitas
@@ -75,7 +74,7 @@ static int es_evento(u16 escena) {
 }
 
 static int con_corazon(void) {
-    return recomp_get_config_u32("corazon") == 0 && !checkLifeEventBit(MARRIED) && !checkLifeEventBit(ENGAGED);
+    return partidaDelMod && recomp_get_config_u32("corazon") == 0 && !checkLifeEventBit(MARRIED) && !checkLifeEventBit(ENGAGED);
 }
 
 static int esta_libre(int k) {
