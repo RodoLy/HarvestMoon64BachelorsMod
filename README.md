@@ -7,7 +7,9 @@ A mod for **Harvest Moon 64: Recompiled** that lets you marry the girls' rivals:
 Version 0.7.2 · by RodoLy
 
 > [!NOTE]
-> **This mod was made with the help of AI.** I directed it and supervised every step: what to do, how each character should talk, testing it on my own PC and deciding what stays. If you don't like that it was made with AI's help, that's fine: just don't use it.
+> **About AI.** I had help from AI to make this mod, but AI didn't do it all. The idea and the decisions are mine, and I supervised all the work: I went over how each character talks, asked for changes when something didn't feel right, and tested the mod in the game on my own PC. Whenever the game already had a line that fit, I kept that line.
+>
+> I know AI is a sensitive subject for many people, and I respect that. That's why I'm telling you here, so you can decide. Thank you for taking a look.
 
 <table>
   <tr>
