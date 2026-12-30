@@ -9,6 +9,14 @@ Version 0.7.2 · by RodoLy
 > [!NOTE]
 > **This mod was made with the help of AI.** I directed it and supervised every step: what to do, how each character should talk, testing it on my own PC and deciding what stays. If you don't like that it was made with AI's help, that's fine: just don't use it.
 
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="images/gray_7_blue_feather.png" alt="Gray says yes to the blue feather"><br><sub>Gray says yes to the blue feather</sub></td>
+    <td width="33%" valign="top"><img src="images/kai_8_wedding.png" alt="Claire and Kai's wedding"><br><sub>Claire and Kai's wedding</sub></td>
+    <td width="33%" valign="top"><img src="images/married_harris_goddess_baby.png" alt="The Harvest Goddess brings a baby to Harris and the boy"><br><sub>The Harvest Goddess brings a baby to Harris and the boy</sub></td>
+  </tr>
+</table>
+
 ## Features
 
 - **Courting:** talk to a rival to see his friendship heart. At 201 (the pink heart) Rick sells the blue feather. Give it to him and the wedding is on Sunday.
@@ -21,6 +29,48 @@ Version 0.7.2 · by RodoLy
 - **Festivals:** the couple nights are with him, and you can ask any of the five to dance at the Flower Festival and the Harvest Festival. If Claire is the Goddess of the Flower Festival, she can choose one of them too.
 - **Children:** the farm girl gets pregnant when she is married to a rival. Nobody knows until the morning she wakes up feeling a little sick and he takes her to the midwife. When two boys or two girls are married, the Harvest Goddess brings them a baby to adopt, and each partner answers in their own way.
 - **Lines that fit:** where the game already has a line that works, he says that one. The new ones follow how he talks in Harvest Moon 64, with the matching face.
+
+## Screenshots
+
+### While you are single
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="images/harris_0_waiting.png" alt="Harris waits in front of your house until you talk to him"><br><sub>Harris waits in front of your house until you talk to him</sub></td>
+    <td width="33%" valign="top"><img src="images/harris_2_library.png" alt="Harris at the library"><br><sub>Harris at the library</sub></td>
+    <td width="33%" valign="top"><img src="images/gray_2_dog.png" alt="Gray comes to see how your dog is doing"><br><sub>Gray comes to see how your dog is doing</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="images/jeff_3_fishing.png" alt="Fishing with Jeff"><br><sub>Fishing with Jeff</sub></td>
+    <td width="33%" valign="top"><img src="images/cliff_2_cain.png" alt="Cliff and Cain, his hawk"><br><sub>Cliff and Cain, his hawk</sub></td>
+    <td width="33%" valign="top"><img src="images/kai_6_answer.png" alt="You tell Kai you like him too"><br><sub>You tell Kai you like him too</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="images/harris_birthday_gift.png" alt="Harris on your birthday"><br><sub>Harris on your birthday</sub></td>
+    <td width="33%" valign="top"><img src="images/jeff_thanksgiving.png" alt="Jeff on Thanksgiving"><br><sub>Jeff on Thanksgiving</sub></td>
+    <td width="33%" valign="top"><img src="images/cliff_star_night.png" alt="The Star Night with Cliff"><br><sub>The Star Night with Cliff</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="images/kai_ankle.png" alt="Kai has twisted his ankle"><br><sub>Kai has twisted his ankle</sub></td>
+    <td width="33%" valign="top"><img src="images/gray_has_a_cold.png" alt="Gray works with a cold"><br><sub>Gray works with a cold</sub></td>
+    <td width="33%" valign="top"><img src="images/cliff_sick_visit.png" alt="You are sick and Cliff comes to see you"><br><sub>You are sick and Cliff comes to see you</sub></td>
+  </tr>
+</table>
+
+### Married
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="images/married_jeff_anniversary.png" alt="Anniversary dinner with Jeff"><br><sub>Anniversary dinner with Jeff</sub></td>
+    <td width="33%" valign="top"><img src="images/married_cliff_takes_care.png" alt="Cliff takes care of you"><br><sub>Cliff takes care of you</sub></td>
+    <td width="33%" valign="top"><img src="images/married_harris_flower_dance.png" alt="Dancing with Harris at the Flower Festival"><br><sub>Dancing with Harris at the Flower Festival</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="images/married_kai_midwife.png" alt="Kai finds out at the midwife's"><br><sub>Kai finds out at the midwife's</sub></td>
+    <td width="33%" valign="top"><img src="images/married_gray_baby.png" alt="Gray and Claire's baby"><br><sub>Gray and Claire's baby</sub></td>
+    <td width="33%" valign="top"><img src="images/married_karen_goddess_baby.png" alt="The Harvest Goddess with Karen and Claire"><br><sub>The Harvest Goddess with Karen and Claire</sub></td>
+  </tr>
+</table>
 
 ## Installation
 
@@ -40,7 +90,7 @@ If you marry a rival, keep the mod enabled for that save: the original game does
 
 ## Building
 
-No ROM, sprite or scene from the games is in this repository. You make those files from your own copy of Harvest Moon 64 (USA).
+Apart from the screenshots, no ROM, sprite or scene from the games is in this repository. You make those files from your own copy of Harvest Moon 64 (USA).
 
 You need Linux or WSL with Python 3, `make`, LLVM/Clang 18 and `RecompModTool` from [N64Recomp](https://github.com/N64Recomp/N64Recomp). You also need the [Farm Girl](https://github.com/RodoLy/HarvestMoon64FarmGirlMod) repository next to this one, with its files already made (its README says how): one drawing of Claire in bed comes from there.
 

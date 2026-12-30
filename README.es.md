@@ -9,6 +9,14 @@ Versión 0.7.2 · por RodoLy
 > [!NOTE]
 > **Este mod se hizo con ayuda de IA.** Yo lo dirigí y supervisé cada paso: qué hacer, cómo debía hablar cada personaje, probarlo en mi propia PC y decidir qué se queda. Si no te gusta que se haya hecho con ayuda de IA, no pasa nada: simplemente no lo uses.
 
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="images/gray_7_blue_feather.png" alt="Gray acepta la pluma azul"><br><sub>Gray acepta la pluma azul</sub></td>
+    <td width="33%" valign="top"><img src="images/kai_8_wedding.png" alt="La boda de Claire y Kai"><br><sub>La boda de Claire y Kai</sub></td>
+    <td width="33%" valign="top"><img src="images/married_harris_goddess_baby.png" alt="La Diosa de la Cosecha les lleva un bebé a Harris y al chico"><br><sub>La Diosa de la Cosecha les lleva un bebé a Harris y al chico</sub></td>
+  </tr>
+</table>
+
 ## Qué hace
 
 - **Noviazgo:** habla con un rival para ver su corazón de amistad. Con 201 (el corazón rosa), Rick vende la pluma azul. Dásela y la boda es el domingo.
@@ -21,6 +29,48 @@ Versión 0.7.2 · por RodoLy
 - **Fiestas:** las noches de pareja son con él, y puedes pedirle bailar a cualquiera de los cinco en la Fiesta de las Flores y en la de la Cosecha. Si Claire es la Diosa de las Flores, también puede elegir a uno de ellos.
 - **Hijos:** la granjera se queda embarazada si está casada con un rival. Nadie lo sabe hasta la mañana en que se levanta un poco mal y él la lleva a la partera. Si se casan dos chicos o dos chicas, la Diosa de la Cosecha les lleva un bebé en adopción, y cada pareja contesta a su manera.
 - **Frases que encajan:** donde el juego ya tiene una frase que sirve, dice esa. Las nuevas siguen cómo habla él en Harvest Moon 64, con la cara que toca. Los textos están en inglés, como el juego.
+
+## Capturas
+
+### De soltero
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="images/harris_0_waiting.png" alt="Harris espera delante de tu casa hasta que le hablas"><br><sub>Harris espera delante de tu casa hasta que le hablas</sub></td>
+    <td width="33%" valign="top"><img src="images/harris_2_library.png" alt="Harris en la biblioteca"><br><sub>Harris en la biblioteca</sub></td>
+    <td width="33%" valign="top"><img src="images/gray_2_dog.png" alt="Gray viene a ver cómo está tu perro"><br><sub>Gray viene a ver cómo está tu perro</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="images/jeff_3_fishing.png" alt="De pesca con Jeff"><br><sub>De pesca con Jeff</sub></td>
+    <td width="33%" valign="top"><img src="images/cliff_2_cain.png" alt="Cliff y Cain, su halcón"><br><sub>Cliff y Cain, su halcón</sub></td>
+    <td width="33%" valign="top"><img src="images/kai_6_answer.png" alt="Le dices a Kai que a ti también te gusta"><br><sub>Le dices a Kai que a ti también te gusta</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="images/harris_birthday_gift.png" alt="Harris en tu cumpleaños"><br><sub>Harris en tu cumpleaños</sub></td>
+    <td width="33%" valign="top"><img src="images/jeff_thanksgiving.png" alt="Jeff en Acción de Gracias"><br><sub>Jeff en Acción de Gracias</sub></td>
+    <td width="33%" valign="top"><img src="images/cliff_star_night.png" alt="La Noche de las Estrellas con Cliff"><br><sub>La Noche de las Estrellas con Cliff</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="images/kai_ankle.png" alt="Kai se ha torcido el tobillo"><br><sub>Kai se ha torcido el tobillo</sub></td>
+    <td width="33%" valign="top"><img src="images/gray_has_a_cold.png" alt="Gray trabaja resfriado"><br><sub>Gray trabaja resfriado</sub></td>
+    <td width="33%" valign="top"><img src="images/cliff_sick_visit.png" alt="Estás enferma y Cliff viene a verte"><br><sub>Estás enferma y Cliff viene a verte</sub></td>
+  </tr>
+</table>
+
+### Casados
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="images/married_jeff_anniversary.png" alt="La cena de aniversario con Jeff"><br><sub>La cena de aniversario con Jeff</sub></td>
+    <td width="33%" valign="top"><img src="images/married_cliff_takes_care.png" alt="Cliff te cuida"><br><sub>Cliff te cuida</sub></td>
+    <td width="33%" valign="top"><img src="images/married_harris_flower_dance.png" alt="Bailando con Harris en la Fiesta de las Flores"><br><sub>Bailando con Harris en la Fiesta de las Flores</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="images/married_kai_midwife.png" alt="Kai se entera en casa de la partera"><br><sub>Kai se entera en casa de la partera</sub></td>
+    <td width="33%" valign="top"><img src="images/married_gray_baby.png" alt="El bebé de Gray y Claire"><br><sub>El bebé de Gray y Claire</sub></td>
+    <td width="33%" valign="top"><img src="images/married_karen_goddess_baby.png" alt="La Diosa de la Cosecha con Karen y Claire"><br><sub>La Diosa de la Cosecha con Karen y Claire</sub></td>
+  </tr>
+</table>
 
 ## Instalación
 
@@ -40,7 +90,7 @@ Si te casas con un rival, deja el mod activado para esa partida: el juego origin
 
 ## Compilar
 
-En este repositorio no hay ninguna ROM, ningún dibujo ni ninguna escena de los juegos. Esos archivos los generas con tu propia copia de Harvest Moon 64 (USA).
+Aparte de las capturas, en este repositorio no hay ninguna ROM, ningún dibujo ni ninguna escena de los juegos. Esos archivos los generas con tu propia copia de Harvest Moon 64 (USA).
 
 Necesitas Linux o WSL con Python 3, `make`, LLVM/Clang 18 y `RecompModTool`, de [N64Recomp](https://github.com/N64Recomp/N64Recomp). También el repositorio de [Farm Girl](https://github.com/RodoLy/HarvestMoon64FarmGirlMod) al lado de este, con sus archivos ya generados (lo explica su README): de ahí sale un dibujo de Claire acostada.
 
