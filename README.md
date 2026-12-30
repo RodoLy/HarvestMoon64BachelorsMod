@@ -9,7 +9,7 @@ Version 0.7.2 · by RodoLy
 > [!NOTE]
 > **About AI.** I had help from AI to make this mod, but AI didn't do it all. The idea and the decisions are mine, and I supervised all the work: I went over how each character talks, asked for changes when something didn't feel right, and tested the mod in the game on my own PC. Whenever the game already had a line that fit, I kept that line.
 >
-> I know AI is a sensitive subject for many people, and I respect that. That's why I'm telling you here, so you can decide. Thank you for taking a look.
+> I know AI is a sensitive subject for many people, and I respect that. That's why I'm telling you here, so you can decide whether to use it or not. Thank you for taking a look.
 
 <table>
   <tr>
