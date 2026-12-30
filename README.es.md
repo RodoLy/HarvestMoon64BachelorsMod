@@ -4,7 +4,7 @@
 
 Un mod para **Harvest Moon 64: Recompiled** con el que puedes casarte con los rivales de las chicas: **Harris, Gray, Jeff, Cliff o Kai**. Puedes jugar con el chico, o con la granjera si tienes mi otro mod, [Farm Girl (Back to Nature)](https://github.com/RodoLy/HarvestMoon64FarmGirlMod). Cada uno funciona solo, y también juntos.
 
-Versión 0.7.1 · por RodoLy
+Versión 0.7.2 · por RodoLy
 
 > [!NOTE]
 > **Este mod se hizo con ayuda de IA.** Yo lo dirigí y supervisé cada paso: qué hacer, cómo debía hablar cada personaje, probarlo en mi propia PC y decidir qué se queda. Si no te gusta que se haya hecho con ayuda de IA, no pasa nada: simplemente no lo uses.
